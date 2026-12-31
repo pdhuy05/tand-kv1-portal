@@ -1,0 +1,14 @@
+/* ======================= Khung chương chung ======================= */
+.gt-ch { position: relative; padding: clamp(110px, 16vh, 180px) 0 clamp(70px, 10vh, 130px); }
+.gt-ch--tl { padding: 0; }
+.gt-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 56px; align-items: end; margin-bottom: clamp(36px, 7vh, 80px); }
+.gt-head__no { display: flex; align-items: baseline; gap: 16px; font: 500 13px/1 var(--mono); letter-spacing: .165em; text-transform: uppercase; color: var(--dim); }
+.gt-head__no b { font: 400 clamp(3.4rem, 8vw, 7.4rem)/.8 var(--serif); letter-spacing: -.03em; color: var(--hi); }
+.gt-head__title { font-size: clamp(2.3rem, 6.2vw, 6rem); line-height: 1.02; letter-spacing: -.02em; }
+.gt-head__lead { max-width: 48ch; font: 400 clamp(.98rem, 1.2vw, 1.12rem)/1.7 var(--sans); color: var(--dim); }
+@media (min-width: 1000px) { .gt-head { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } .gt-head__no { grid-column: 1 / -1; } }
+.gt-next { display: flex; align-items: center; gap: 18px; width: fit-content; margin-top: clamp(50px, 9vh, 110px); padding: 14px 0; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); transition: padding .4s var(--ease), color .3s; }
+.gt-next__k { font: 500 13px/1 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
+.gt-next__t { font: 400 1.3rem/1 var(--serif); } .gt-next__t b { font: 500 13px/1 var(--mono); color: var(--dim); margin-right: 6px; }
+.gt-next:hover { padding-left: 14px; padding-right: 14px; }
+

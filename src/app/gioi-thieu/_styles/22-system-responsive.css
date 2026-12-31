@@ -1,0 +1,25 @@
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .gt-stat { padding: var(--s4); }
+  .gt-head { margin-bottom: var(--s7); }
+  .gt-ch { padding-block: var(--s9) var(--s8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt-stat, .gt-grp li, .gt-cta { transition: none; }
+  .gt-stat:hover, .gt-grp li:hover, .gt-cta:hover { transform: none; }
+  .gt-tmap__blob, .gt-tmap__pin circle.r { animation: none; }
+  .gt-tmap__pin .lift { transition: none; }
+  .gt-tmap__hex .lift { transition: none; }
+}
+
+/* nút điều khiển bản đồ 3D, nhãn: chữ đậm đủ tương phản trên nền sáng */
+.gt .gt-atlas__ctl button { color: var(--hi); background: rgba(255, 255, 255, .92); border-color: var(--line2); }
+.gt .gt-atlas__ctl button:hover { background: var(--hi); color: var(--on-hi); }
+
+/* ---------- Trạng thái: đang tải / báo lỗi ---------- */
+.gt-atlas__load { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: var(--s3); margin: 0; background: rgba(244, 242, 237, .82); font: 500 var(--fs-cap)/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.gt-atlas__load i { width: 18px; height: 18px; border: 2px solid var(--gold-soft); border-top-color: var(--gold); border-radius: 50% !important; animation: gtSpin .8s linear infinite; }
+@keyframes gtSpin { to { transform: rotate(360deg); } }
+.gt-sp__notice { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s5); padding: var(--s3) var(--s4); border: 1px solid var(--gold-line); border-left-width: 3px; background: var(--gold-soft); color: var(--hi); font: 400 .9375rem/1.5 var(--sans); }
+@media (prefers-reduced-motion: reduce) { .gt-atlas__load i { animation: none; } }
+

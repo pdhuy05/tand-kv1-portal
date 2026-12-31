@@ -1,0 +1,14 @@
+/* ── Vòng 2: lịch sử & tổ chức ── */
+/* Lịch sử: tiêu đề cùng cỡ với các chương khác; thẻ mốc có nền để không bị khung ảnh 3D phía sau chen vào chữ */
+.gt .gt-tl.is-live .gt-head__title { font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.14; letter-spacing: -.015em; }
+@media (min-width: 761px) {
+  .gt .gt-tl.is-live .gt-tl__card { padding: 28px 32px 30px; margin-top: -170px; background: linear-gradient(180deg, rgba(244,242,237,.9), rgba(244,242,237,.78)); box-shadow: 0 30px 70px rgba(44,36,18,.12); border: 1px solid var(--gold-line); }
+  .gt .gt-tl.is-live .gt-tl__date { font-size: clamp(3rem, 6.4vw, 6.4rem); }
+}
+/* Tổ chức: thẻ Chánh án và hai danh sách cùng một chiều rộng, thẳng hàng */
+@media (min-width: 1000px) {
+  .gt .gt-org { max-width: 1000px; }
+  .gt .gt-org > *, .gt .gt-org > * > .gt-chief { width: 100%; max-width: none; justify-self: stretch; box-sizing: border-box; }
+  .gt .gt-chief { padding: 28px 32px; }
+}
+

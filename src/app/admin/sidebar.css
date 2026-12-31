@@ -1,0 +1,212 @@
+/*
+ * Sidebar khu quản trị (/admin/*) — bám phong cách Newsprint của hệ thống:
+ * nền giấy, mực đen, đỏ tòa soạn làm điểm nhấn, góc vuông.
+ * Không đặt `display` cho .sb / .sb-drawer ở đây: việc ẩn/hiện theo màn hình do Tailwind (hidden md:flex, md:hidden) quyết định.
+ */
+
+/* ---------- Khung ---------- */
+.sb {
+  width: 280px;
+  overflow: hidden;
+  background: var(--paper);
+  border-right: 1px solid var(--ink);
+  transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sb[data-collapsed="true"] { width: 76px; }
+
+/* ---------- Thương hiệu ---------- */
+.sb-brand {
+  position: relative;
+  display: flex;
+  height: 68px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+.sb-brand::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 3px;
+  width: 44px;
+  background: var(--accent);
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+a.sb-brand:hover::after { width: 100%; }
+.sb-brand-txt { min-width: 0; overflow: hidden; white-space: nowrap; transition: opacity 0.2s; }
+.sb-eyebrow { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.sb-title { margin-top: 2px; font-size: 21px; font-weight: 900; line-height: 1; }
+.sb[data-collapsed="true"] .sb-brand-txt { width: 0; opacity: 0; }
+
+/* ---------- Danh sách menu ---------- */
+.sb-nav { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 14px 12px 10px; }
+
+.sb-group {
+  margin-top: 14px;
+  animation: sbIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.sb-group:first-child { margin-top: 0; }
+
+.sb-group-h {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.sb-group-h:hover { color: var(--ink); }
+.sb-rule { height: 1px; flex: 1; background: var(--rule); }
+.sb-chev { width: 14px; height: 14px; flex-shrink: 0; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sb-group-h[aria-expanded="false"] .sb-chev { transform: rotate(-90deg); }
+
+/* Gập/mở nhóm mượt: animate chiều cao qua grid-template-rows */
+.sb-group-b { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sb-group-b[data-open="false"] { grid-template-rows: 0fr; }
+.sb-group-b > div { display: flex; min-height: 0; flex-direction: column; gap: 2px; overflow: hidden; padding: 2px 0; }
+.sb-group-b[data-open="false"] > div { visibility: hidden; transition: visibility 0s 0.32s; }
+
+/* ---------- Mục menu ---------- */
+.sb-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 10px;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.15s;
+}
+.sb-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sb-ico {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: var(--page);
+  color: var(--muted);
+  transition: background-color 0.25s, color 0.25s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sb-ico svg { width: 18px; height: 18px; }
+
+.sb-txt { min-width: 0; flex: 1; overflow: hidden; transition: opacity 0.2s; }
+.sb-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+
+/* Mô tả ngắn: chỉ bung ra ở mục đang mở (hoặc luôn hiện trong ngăn kéo di động) */
+.sb-hint { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s; }
+.sb-hint > span { min-height: 0; overflow: hidden; font-size: 11.5px; line-height: 1.35; color: rgba(249, 249, 247, 0.72); }
+.sb-hint > span::before { content: ""; display: block; height: 2px; }
+
+.sb-item:hover { background: var(--page); }
+.sb-item:hover .sb-ico { background: var(--ink); color: var(--paper); transform: scale(1.06); }
+.sb-item:active { transform: scale(0.985); }
+
+.sb-item[data-active="true"],
+.sb-item[data-active="true"]:hover { background: var(--ink); color: var(--paper); }
+.sb-item[data-active="true"]::before { transform: scaleY(1); }
+.sb-item[data-active="true"] .sb-ico { background: var(--accent); color: #fff; transform: none; }
+
+.sb--mobile .sb-hint { grid-template-rows: 1fr; opacity: 1; }
+.sb--mobile .sb-hint > span { color: var(--muted); }
+.sb--mobile .sb-item[data-active="true"] .sb-hint > span { color: rgba(249, 249, 247, 0.72); }
+
+/* ---------- Chân sidebar ---------- */
+.sb-foot { display: flex; flex-shrink: 0; flex-direction: column; gap: 2px; padding: 10px 12px; border-top: 1px solid var(--ink); background: var(--paper); }
+.sb-foot .sb-item { padding-top: 2px; padding-bottom: 2px; }
+.sb-foot .sb-ico { width: 32px; height: 32px; background: transparent; }
+.sb-foot .sb-label { font-weight: 500; color: var(--muted); transition: color 0.2s; }
+.sb-foot .sb-item:hover .sb-label { color: var(--ink); }
+.sb-item--danger:hover { background: #fef2f2; }
+.sb-item--danger:hover .sb-ico { background: #b91c1c; color: #fff; }
+.sb-item--danger:hover .sb-label { color: #b91c1c; }
+.sb-toggle .sb-ico svg { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sb[data-collapsed="true"] .sb-toggle .sb-ico svg { transform: rotate(180deg); }
+
+/* ---------- Thu gọn thành thanh biểu tượng ---------- */
+.sb[data-collapsed="true"] .sb-txt { width: 0; flex: 0; opacity: 0; }
+.sb[data-collapsed="true"] .sb-hint { display: none; }
+.sb[data-collapsed="true"] .sb-item { gap: 0; padding-left: 9px; padding-right: 9px; }
+.sb[data-collapsed="true"] .sb-group-h { height: 9px; padding: 0; pointer-events: none; }
+.sb[data-collapsed="true"] .sb-group-h > span,
+.sb[data-collapsed="true"] .sb-chev { display: none; }
+.sb[data-collapsed="true"] .sb-group-b { grid-template-rows: 1fr; }
+.sb[data-collapsed="true"] .sb-group-b > div { visibility: visible; }
+
+/* ---------- Chú thích nổi (khi thu gọn) ---------- */
+.sb-tip {
+  position: fixed;
+  left: 86px;
+  z-index: 40;
+  max-width: 260px;
+  padding: 7px 11px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 0 var(--accent);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: sbTip 0.18s ease-out both;
+}
+.sb-tip b { display: block; font-size: 13px; font-weight: 600; }
+.sb-tip span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; color: rgba(249, 249, 247, 0.72); }
+
+/* ---------- Ngăn kéo di động ---------- */
+.sb-drawer { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.sb-drawer[data-open="true"] { pointer-events: auto; }
+.sb-scrim { position: absolute; inset: 0; background: rgba(17, 17, 17, 0.5); opacity: 0; backdrop-filter: blur(2px); transition: opacity 0.3s; }
+.sb-drawer[data-open="true"] .sb-scrim { opacity: 1; }
+.sb-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: 300px;
+  max-width: 86vw;
+  flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--ink);
+  visibility: hidden;
+  transform: translateX(-102%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s;
+}
+.sb-drawer[data-open="true"] .sb-panel { visibility: visible; transform: none; transition-delay: 0s; }
+.sb-close { display: flex; width: 36px; height: 36px; margin-left: auto; flex-shrink: 0; align-items: center; justify-content: center; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
+.sb-close:hover { background: var(--page); color: var(--ink); }
+
+/* ---------- Hoạt ảnh ---------- */
+@keyframes sbIn { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes sbTip { from { opacity: 0; transform: translateY(-50%) translateX(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb, .sb *, .sb-drawer, .sb-drawer *, .sb-tip { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+}
+/* Mô tả mục đang mở: dấu ? cạnh tiêu đề trang (máy tính); ngăn kéo di động vẫn hiện chữ */
+.sb-help { position: relative; display: inline-flex; flex-shrink: 0; width: 18px; height: 18px; align-items: center; justify-content: center; border: 1px solid #c4c4c4; border-radius: 50%; font-size: 11px; font-weight: 700; color: var(--muted); cursor: help; }
+.sb-help > span { position: absolute; left: -8px; top: calc(100% + 8px); z-index: 30; width: 240px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 400; line-height: 1.45; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: 0.18s; }
+.sb-help:hover > span, .sb-help:focus > span { opacity: 1; visibility: visible; transform: none; }

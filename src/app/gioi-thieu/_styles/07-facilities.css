@@ -1,0 +1,32 @@
+/* ======================= 04 · Phòng trưng bày cơ sở ======================= */
+.gt-fac { display: grid; gap: clamp(40px, 8vh, 90px); }
+.gt-fb { display: grid; gap: 16px 40px; align-content: start; }
+.gt-fb__head { display: grid; gap: 8px; } .gt-fb__no { font: 400 clamp(3rem, 6vw, 5rem)/.8 var(--serif); letter-spacing: -.04em; color: rgba(13, 18, 32, .92); }
+.gt-fb__tag { font: 500 13px/1.5 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
+.gt-fb__addr { font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1.18; letter-spacing: -.01em; max-width: 24ch; }
+.gt-fb__tel { font: 500 1.02rem/1.5 var(--mono); letter-spacing: .04em; } .gt-fb__tel a { border-bottom: 1px solid var(--line2); } .gt-fb__tel a:hover { border-color: var(--hi); } .gt-fb__tel em { font: italic 400 1rem/1.4 var(--serif); color: var(--dim); }
+.gt-fb__dl { display: grid; gap: 10px; max-width: 520px; } .gt-fb__dl div { padding-top: 10px; border-top: 1px solid var(--line); }
+.gt-fb__dl dt { font: 500 13px/1 var(--mono); letter-spacing: .135em; text-transform: uppercase; color: var(--dim2); } .gt-fb__dl dd { margin-top: 6px; font: 400 .95rem/1.55 var(--sans); color: var(--ink); }
+/* Bản đồ giữ nguyên màu Google, đặt trong khung kính mỏng */
+.gt-fb__frame { position: relative; aspect-ratio: 16 / 10; background: rgba(13, 18, 32, .04); border: 1px solid var(--line2); overflow: hidden; box-shadow: 0 24px 60px rgba(44, 36, 18, .14); }
+.gt-fb__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.gt-fb__line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 10px; font: 400 .92rem/1.5 var(--sans); color: var(--dim); } .gt-fb__line a { border-bottom: 1px solid var(--line2); color: var(--ink); } .gt-fb__line b { color: var(--hi); font-weight: 500; }
+.gt-fb__act { display: flex; flex-wrap: wrap; gap: 10px; }
+.gt-act { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 22px; border: 1px solid var(--line2); background: rgba(244, 242, 237, .45); font: 500 1rem/1.2 var(--sans); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s, border-color .2s, transform .12s; }
+.gt-act:active { transform: scale(.97); background: var(--hi); color: var(--on-hi); border-color: var(--hi); }
+@media (min-width: 1000px) {
+  /* Mỗi cơ sở vừa MỘT màn hình: chữ một phía, bản đồ nổi ở góc phía đối diện, tấm 3D nằm giữa hai bên */
+  .gt-fb { min-height: calc(100svh - 120px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto); align-content: center; }
+  .gt-fb > :not(.gt-fb__map) { grid-column: 1; max-width: 460px; }
+  .gt-fb__map { grid-column: 2; grid-row: 1 / 5; align-self: end; justify-self: end; width: min(420px, 100%); }
+  .gt-fb[data-v="b"] > :not(.gt-fb__map) { grid-column: 2; justify-self: end; width: min(460px, 100%); }
+  .gt-fb[data-v="b"] .gt-fb__map { grid-column: 1; justify-self: start; }
+  .gt-fb[data-v="c"] { grid-template-columns: repeat(12, minmax(0, 1fr)); align-content: end; }
+  .gt-fb[data-v="c"] > :not(.gt-fb__map) { grid-column: auto; max-width: none; }
+  .gt-fb[data-v="c"] .gt-fb__head { grid-column: 1 / 5; grid-row: 1; } .gt-fb[data-v="c"] .gt-fb__tel { grid-column: 1 / 5; grid-row: 2; }
+  .gt-fb[data-v="c"] .gt-fb__dl { grid-column: 5 / 8; grid-row: 1 / 4; align-self: end; } .gt-fb[data-v="c"] .gt-fb__map { grid-column: 8 / 13; grid-row: 1 / 5; width: 100%; }
+  .gt-fb[data-v="c"] .gt-fb__act { grid-column: 1 / 5; grid-row: 3; }
+  .gt-fb:not([data-on="true"]) { opacity: .5; } .gt-fb { transition: opacity .6s; }
+}
+@media (max-width: 999px) { .gt-fb { padding: 26px 0; border-top: 1px solid var(--line); } .gt-fb__map { max-width: 560px; } }
+

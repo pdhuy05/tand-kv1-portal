@@ -1,0 +1,81 @@
+/*
+ * Chương 07 · chặng 2 — chuẩn bị giấy tờ (DocCards.tsx): mỗi giấy tờ là một tờ giấy.
+ * Chạm: tờ nhích lên + nghiêng nhẹ, ghim kẹp rơi xuống bằng lò xo, tick được vẽ, số lớn từ nét viền thành đặc.
+ * Đủ giấy tờ: vòng đo chuyển vàng, hai sợi dây buộc mọc ra từ giữa khe lưới (chỉ ở lưới 2×2) và nút thắt ở tâm.
+ * Nút "Bỏ chọn tất cả" dùng chung kiểu với "Làm lại" của phiếu (.gt-tkx__reset, ticket.css). Token --t-* khai báo ở filing.css.
+ */
+.gt .gt-dc { --g: 18px; --sw: 12px; display: grid; gap: var(--s5); }
+.gt .gt-dc__top { display: flex; align-items: center; gap: var(--s5); }
+.gt .gt-dc__gauge { position: relative; flex: none; width: 88px; height: 88px; }
+.gt .gt-dc__gauge svg { width: 100%; height: 100%; rotate: -90deg; fill: none; }
+.gt .gt-dc__gauge .tr { stroke: rgba(18, 32, 61, .12); stroke-width: 5; }
+.gt .gt-dc__gauge .fg { stroke: var(--t-blue); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); transition: stroke-dashoffset .9s var(--t-ease), stroke .5s; }
+.gt .gt-dc[data-done="true"] .gt-dc__gauge .fg { stroke: var(--gold); }
+.gt .gt-dc[data-done="true"] .gt-dc__gauge { animation: gtDcGlow 1.2s var(--t-ease) .5s; }
+@keyframes gtDcGlow { 0% { filter: drop-shadow(0 0 0 rgba(201, 161, 79, 0)); } 40% { filter: drop-shadow(0 0 14px rgba(201, 161, 79, .75)); } 100% { filter: drop-shadow(0 0 0 rgba(201, 161, 79, 0)); } }
+.gt .gt-dc__gauge > span { position: absolute; inset: 0; display: grid; place-content: center; font: 400 1rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--dim); text-align: center; }
+.gt .gt-dc__gauge b { display: block; font: 400 2rem/1 var(--serif); color: var(--hi); }
+.gt .gt-dc__say { display: grid; gap: 4px; min-width: 0; }
+.gt .gt-dc__say p { font: 400 .9375rem/1.55 var(--sans); color: var(--dim); }
+.gt .gt-dc__say .gt-dc__count { font: 600 1.15rem/1.2 var(--sans); color: var(--hi); }
+
+/* lưới các tờ giấy */
+.gt .gt-dc__grid { position: relative; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); }
+.gt .gt-dc__sheet {
+  position: relative; box-sizing: border-box; display: grid; align-content: space-between; gap: var(--s4); min-height: 172px; height: 100%; padding: 18px 18px 16px; cursor: pointer; overflow: visible;
+  border: 1px solid var(--t-line); border-top: 3px solid var(--gold); background: linear-gradient(180deg, #fffefa, #f7f2e5); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: translate .55s var(--t-spring), rotate .55s var(--t-ease), box-shadow .5s, border-color .4s, background .4s;
+}
+/* các dòng kẻ mờ ở đáy tờ giấy + góc gấp */
+.gt .gt-dc__sheet::before { content: ""; position: absolute; left: 18px; right: 18px; bottom: 10px; height: 14px; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(18, 32, 61, .08) 0 1px, transparent 1px 7px); }
+.gt .gt-dc__sheet::after { content: ""; position: absolute; top: -3px; right: -1px; width: 22px; height: 22px; background: linear-gradient(225deg, var(--bg, #f4f2ed) 50%, rgba(18, 32, 61, .12) 50%); transition: background .4s; }
+.gt .gt-dc__sheet input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.gt .gt-dc__sheet:has(input:focus-visible) { outline: 2px solid var(--t-blue); outline-offset: 3px; }
+.gt .gt-dc__sheet:hover { translate: 0 -4px; box-shadow: 0 18px 28px -22px rgba(18, 32, 61, .6); }
+.gt .gt-dc__sheet[data-on="true"] { translate: 0 -6px; rotate: -.6deg; border-top-color: var(--t-blue); border-color: rgba(43, 90, 168, .45); background: linear-gradient(180deg, #fff, #f3f6fc); box-shadow: 0 24px 34px -24px rgba(18, 32, 61, .65); }
+.gt .gt-dc__grid li:nth-child(even) .gt-dc__sheet[data-on="true"] { rotate: .6deg; }
+.gt .gt-dc__sheet[data-on="true"]::after { background: linear-gradient(225deg, var(--bg, #f4f2ed) 50%, rgba(43, 90, 168, .3) 50%); }
+
+.gt .gt-dc__no { position: absolute; top: 12px; right: 30px; font: 400 3.4rem/1 var(--serif); font-variant-numeric: lining-nums; color: transparent; -webkit-text-stroke: 1px rgba(201, 161, 79, .75); transition: color .5s, -webkit-text-stroke-color .5s; pointer-events: none; }
+.gt .gt-dc__sheet[data-on="true"] .gt-dc__no { color: rgba(43, 90, 168, .14); -webkit-text-stroke-color: rgba(43, 90, 168, .5); }
+.gt .gt-dc__ic { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--t-line); color: var(--dim); background: rgba(255, 255, 255, .7); transition: background .4s, color .4s, border-color .4s, rotate .5s var(--t-spring); }
+.gt .gt-dc__sheet:hover .gt-dc__ic { rotate: -6deg; }
+.gt .gt-dc__sheet[data-on="true"] .gt-dc__ic { background: var(--t-blue); border-color: var(--t-blue); color: #fff; }
+.gt .gt-dc__tx { display: grid; gap: 3px; min-width: 0; padding-bottom: 16px; }
+.gt .gt-dc__tx b { font: 600 1.0625rem/1.35 var(--sans); color: var(--hi); text-wrap: balance; }
+.gt .gt-dc__tx small { font: 400 .9rem/1.45 var(--sans); color: var(--dim); overflow-wrap: anywhere; }
+
+/* ghim kẹp rơi xuống khi đánh dấu */
+.gt .gt-dc__clip { position: absolute; top: -14px; left: 22px; width: 20px; height: 46px; fill: none; stroke: var(--gold-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; translate: 0 -22px; rotate: -8deg; transition: opacity .25s, translate .5s var(--t-ease); pointer-events: none; }
+.gt .gt-dc__sheet[data-on="true"] .gt-dc__clip { opacity: 1; translate: 0 0; transition: opacity .3s .1s, translate .7s var(--t-spring) .1s; }
+/* tick */
+.gt .gt-dc__tick { position: absolute; right: 14px; bottom: 12px; width: 32px; height: 32px; }
+.gt .gt-dc__tick svg { width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gt .gt-dc__tick circle { stroke: rgba(18, 32, 61, .3); stroke-width: 1.6; stroke-dasharray: 82; stroke-dashoffset: 0; transition: stroke .3s, stroke-dashoffset .6s var(--t-ease); }
+.gt .gt-dc__tick path { stroke: var(--t-blue); stroke-width: 3; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .4s var(--t-ease) .12s; }
+.gt .gt-dc__sheet[data-on="true"] .gt-dc__tick circle { stroke: var(--t-blue); }
+.gt .gt-dc__sheet[data-on="true"] .gt-dc__tick path { stroke-dashoffset: 0; }
+
+/* dây buộc bộ hồ sơ khi đủ giấy tờ: hai sợi chạy trong khe lưới, nút thắt ở tâm */
+.gt .gt-dc__strap { position: absolute; z-index: 2; pointer-events: none; background: linear-gradient(90deg, var(--t-navy), #1d3566); transition: scale .9s var(--t-ease) .35s; }
+.gt .gt-dc__strap--h { left: -6px; right: -6px; top: calc(50% - var(--sw) / 2); height: var(--sw); scale: 0 1; }
+.gt .gt-dc__strap--v { top: -6px; bottom: -6px; left: calc(50% - var(--sw) / 2); width: var(--sw); scale: 1 0; }
+.gt .gt-dc__strap::after { content: ""; position: absolute; inset: 50% 6px auto; height: 0; border-top: 1.5px dashed var(--gold-2); }
+.gt .gt-dc__strap--v::after { inset: 6px auto 6px 50%; width: 0; height: auto; border-top: 0; border-left: 1.5px dashed var(--gold-2); }
+.gt .gt-dc__knot { position: absolute; z-index: 3; left: calc(50% - 15px); top: calc(50% - 15px); width: 30px; height: 30px; border-radius: 50% !important; pointer-events: none; background: radial-gradient(circle at 35% 30%, var(--gold-2), var(--gold) 60%, #a07d33); box-shadow: 0 8px 14px -6px rgba(13, 18, 32, .6); scale: 0; transition: scale .6s var(--t-spring) 1s; }
+.gt .gt-dc[data-done="true"] .gt-dc__strap--h { scale: 1 1; translate: 0 -6px; }  /* các tờ đang nâng 6px → dây nâng theo để nằm đúng khe */
+.gt .gt-dc[data-done="true"] .gt-dc__strap--v { scale: 1 1; }
+.gt .gt-dc[data-done="true"] .gt-dc__knot { scale: 1; translate: 0 -6px; }
+.gt .gt-dc__clear { justify-self: start; }
+
+@media (max-width: 559px) {
+  .gt .gt-dc__grid { grid-template-columns: 1fr; }
+  .gt .gt-dc__strap, .gt .gt-dc__knot { display: none; }
+  .gt .gt-dc__sheet { min-height: 128px; }
+  .gt .gt-dc__top { gap: var(--s4); }
+  .gt .gt-dc__gauge { width: 72px; height: 72px; }
+  .gt .gt-dc__gauge b { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt .gt-dc, .gt .gt-dc * , .gt .gt-dc *::before, .gt .gt-dc *::after { transition: none !important; animation: none !important; }
+}

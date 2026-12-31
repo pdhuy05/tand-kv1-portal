@@ -1,0 +1,42 @@
+/* ======================= 02 · Dải phim lịch sử ======================= */
+.gt-tl { position: relative; }
+.gt-tl__stage { position: relative; display: grid; gap: 0; padding: 100px var(--pad) 60px; }
+.gt-tl__head { padding: 0 0 20px; } .gt-tl__head .gt-head { margin: 0; }
+.gt-tl__cards { list-style: none; display: grid; }
+.gt-tl__card { padding: 36px 0; border-top: 1px solid var(--line); }
+.gt-tl__no { font: 500 13px/1 var(--mono); letter-spacing: .135em; color: var(--dim); } .gt-tl__no b { color: var(--hi); font-weight: 500; }
+.gt-tl__date { margin: 12px 0 10px; font: 400 clamp(2.6rem, 9vw, 6rem)/.95 var(--serif); font-variant-numeric: lining-nums; letter-spacing: -.03em; }
+.gt-tl__tag { display: inline-block; margin-bottom: 12px; padding: 5px 10px; border: 1px solid var(--line2); font: 500 12px/1 var(--mono); letter-spacing: .135em; text-transform: uppercase; }
+.gt-tl h3 { font-size: clamp(1.35rem, 2.3vw, 2.2rem); line-height: 1.2; max-width: 22ch; }
+.gt-tl__text { margin-top: 14px; max-width: 46ch; font: 400 clamp(.98rem, 1.15vw, 1.1rem)/1.7 var(--sans); color: var(--dim); }
+.gt-tl__rail, .gt-tl__foot { display: none; }
+.gt-tl.is-live { height: calc(var(--n) * 100svh); }
+.gt-tl.is-live .gt-tl__stage { position: sticky; top: 0; height: 100svh; padding: 0; display: block; overflow: hidden; }
+.gt-tl.is-live .gt-tl__stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(to top, rgba(244, 242, 237, .75), transparent); pointer-events: none; }
+.gt-tl.is-live .gt-tl__head { position: absolute; z-index: 3; top: clamp(92px, 14vh, 124px); left: var(--pad); right: var(--pad); padding: 0; display: flex; justify-content: flex-end; }
+.gt-tl.is-live .gt-tl__stage[data-side="l"] .gt-tl__head { justify-content: flex-start; }
+.gt-tl.is-live .gt-tl__head .gt-head { width: min(44vw, 560px); }
+.gt-tl.is-live .gt-head__title { font-size: clamp(1.4rem, 2.2vw, 2rem); letter-spacing: 0; } .gt-tl.is-live .gt-head { gap: 8px; } .gt-tl.is-live .gt-head__no b { font-size: 2.6rem; }
+.gt-tl.is-live .gt-tl__cards { position: absolute; inset: 0; perspective: 1400px; display: block; z-index: 2; pointer-events: none; }
+.gt-tl.is-live .gt-tl__card { position: absolute; top: 50%; margin-top: -120px; width: min(44vw, 560px); border: 0; padding: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.gt-tl.is-live .gt-tl__card[data-side="r"] { right: var(--pad); } .gt-tl.is-live .gt-tl__card[data-side="l"] { left: var(--pad); }
+.gt-tl.is-live .gt-tl__date { font-size: clamp(3.4rem, 8vw, 8.2rem); }
+.gt-tl.is-live .gt-tl__rail { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); position: absolute; z-index: 4; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(720px, calc(100% - 2 * var(--pad))); }
+/* Đường chạy nối đúng TÂM các chấm: cách mép mỗi bên nửa một cột; vạch trắng co giãn theo t/(n-1) nên chạm chấm đúng lúc t là số nguyên */
+.gt-tl__line { position: absolute; left: calc(50% / var(--n)); right: calc(50% / var(--n)); top: 7px; height: 2px; margin-top: -1px; background: var(--line2); border-radius: 2px !important; }
+.gt-tl__line i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--hi), #d6ae62); box-shadow: 0 0 14px rgba(201, 161, 79, .55); transform: scaleX(var(--tp, 0)); transform-origin: left; }
+.gt-tl__rail button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 44px; font: 500 12px/1.2 var(--mono); letter-spacing: .09em; color: var(--dim2); padding: 0 4px; transition: color .3s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.gt-tl__rail button::before { content: ""; position: relative; z-index: 1; width: 14px; height: 14px; background: var(--bg); border: 2px solid var(--line2); border-radius: 50% !important; transition: background .3s, border-color .3s, box-shadow .3s, transform .3s var(--ease); }
+.gt-tl__rail button[data-on="true"]::before { background: var(--hi); border-color: var(--hi); }
+.gt-tl__rail button[aria-pressed="true"] { color: var(--hi); font-weight: 700; }
+.gt-tl__rail button[aria-pressed="true"]::before { transform: scale(1.35); background: #d6ae62; border-color: var(--hi); box-shadow: 0 0 0 5px rgba(201, 161, 79, .25), 0 0 18px rgba(201, 161, 79, .7); }
+.gt-tl__rail button:hover { color: var(--hi); }
+.gt-tl__rail b { display: none; } .gt-tl__rail span { white-space: nowrap; }
+.gt-tl.is-live .gt-tl__foot { display: block; position: absolute; z-index: 4; right: var(--pad); bottom: 28px; } .gt-tl.is-live .gt-next { margin: 0; }
+.gt-tl:not(.is-live) .gt-tl__foot { display: block; margin-top: 30px; }
+@media (max-width: 899px) {
+  .gt-tl.is-live .gt-tl__card { top: auto; bottom: 120px; margin-top: 0; left: var(--pad) !important; right: var(--pad) !important; width: auto; }
+  .gt-tl.is-live .gt-tl__date { font-size: clamp(2.6rem, 13vw, 4.4rem); } .gt-tl.is-live .gt-tl__text { font-size: .95rem; line-height: 1.55; }
+  .gt-tl__rail span { display: none; } .gt-tl.is-live .gt-tl__foot { display: none; }
+}
+

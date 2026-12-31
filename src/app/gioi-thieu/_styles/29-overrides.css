@@ -1,0 +1,24 @@
+/* Chữ số kiểu cũ (old-style) của Playfair làm số rơi xuống dưới đường cơ sở. Cú pháp rút gọn "font:" đặt lại font-variant-numeric,
+   nên các chỗ dùng số serif phải khai báo lại ở đây (đặt sau "font:" và độ ưu tiên cao hơn). */
+.gt .gt-grp__so, .gt .gt-terr__legend b, .gt .gt-fb__no, .gt .gt-fj__node { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+
+
+/* Lịch sử thành lập: tiêu đề luôn nằm MỘT hàng (trước đây bị giới hạn 7/12 cột của khung đầu trang hẹp nên tự xuống dòng) */
+@media (min-width: 1000px) { .gt .gt-tl.is-live .gt-head__title { grid-column: 1 / -1; } }
+@media (min-width: 761px) {
+  .gt .gt-tl.is-live .gt-tl__head .gt-head { width: min(48vw, 640px); }
+  .gt .gt-tl.is-live .gt-head__title { white-space: nowrap; text-wrap: nowrap; }
+}
+
+
+/* Bản đồ đã có nhãn quận bấm được nên bỏ danh sách nút lặp lại phía dưới (chỉ trên máy tính; trên điện thoại bản đồ bị ẩn nên danh sách vẫn là bộ chọn) */
+@media (min-width: 1000px) { .gt .gt-terr__legend { display: none; } .gt .gt-terr__side .gt-tmap { margin-bottom: 0; } }
+
+
+/* Bản đồ nhúng: nạp trước nên chỉ cần hiện ra mượt khi xong (mờ dần), không chặn thao tác cuộn trang khi chưa phải cơ sở đang xem */
+.gt .gt-fb__frame { contain: layout paint; }
+.gt .gt-fb__frame iframe { opacity: 0; pointer-events: none; transition: opacity .6s var(--ease); }
+.gt .gt-fb__frame iframe[data-ready="1"] { opacity: 1; }
+.gt .gt-fb[data-on="true"] .gt-fb__frame iframe { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .gt .gt-fb__frame iframe { transition: none; } }
+

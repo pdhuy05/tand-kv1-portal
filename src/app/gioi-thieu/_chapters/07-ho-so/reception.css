@@ -1,0 +1,74 @@
+/*
+ * Chương 07 · điểm xuất phát "vé tiếp nhận" (Reception.tsx).
+ * Vé ngang: cuống trái (ghim vị trí) | đường đục lỗ | thân vé (địa chỉ cỡ lớn, điện thoại, giờ làm việc + biểu đồ tuần).
+ * Chuyển động: vé mở ra bằng clip-path, từng đoạn địa chỉ trượt lên từ "khe", đường kẻ vẽ dần, ghim phát sóng 3 lần rồi dừng.
+ * Pha hiện dần (data-phase): idle = hiển thị sẵn · armed = ẩn chờ cuộn tới · in = chạy hiệu ứng (xem use-reveal.ts).
+ * Token màu --t-* khai báo ở filing.css (.gt-fj). Selector bắt đầu bằng ".gt .gt-rc"; hình tròn ghi lại bằng 50% !important vì globals.css ép border-radius:0.
+ */
+.gt .gt-rc {
+  --notch: 92px; position: relative; display: grid; grid-template-columns: var(--notch) minmax(0, 1fr); min-width: 0;
+  border: 1px solid var(--t-line); border-top: 3px solid var(--gold); background: linear-gradient(180deg, #fffefa, #faf6ec);
+  box-shadow: 0 28px 44px -34px rgba(18, 32, 61, .5); clip-path: inset(0); isolation: isolate;
+  -webkit-mask: radial-gradient(circle 11px at var(--notch) 0, #0000 98%, #000), radial-gradient(circle 11px at var(--notch) 100%, #0000 98%, #000); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 11px at var(--notch) 0, #0000 98%, #000), radial-gradient(circle 11px at var(--notch) 100%, #0000 98%, #000); mask-composite: intersect;
+  transition: clip-path 1.2s var(--t-ease), translate 1.2s var(--t-ease);
+}
+.gt .gt-rc[data-phase="armed"] { clip-path: inset(0 100% 0 0); translate: 0 24px; }
+
+/* cuống vé */
+.gt .gt-rc__stub { position: relative; display: grid; place-items: center; background: linear-gradient(180deg, var(--t-navy), #1b2f58); border-right: 2px dashed rgba(255, 255, 255, .35); }
+.gt .gt-rc__stub::before {
+  content: ""; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 20px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 20px);
+}
+.gt .gt-rc__pin { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50% !important; background: var(--gold); color: var(--t-navy); box-shadow: 0 10px 20px -8px rgba(0, 0, 0, .55); }
+.gt .gt-rc__pin::before, .gt .gt-rc__pin::after { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--gold-2); border-radius: 50% !important; opacity: 0; animation: gtRcPulse 2.8s var(--t-ease) 3; }
+.gt .gt-rc__pin::after { animation-delay: 1.1s; }
+@keyframes gtRcPulse { 0% { scale: 1; opacity: .8; } 80%, 100% { scale: 2.1; opacity: 0; } }
+
+/* thân vé */
+.gt .gt-rc__main { display: grid; gap: var(--s4); padding: var(--s6) var(--s6) var(--s5); min-width: 0; }
+.gt .gt-rc__addr { font: 400 clamp(1.6rem, 2.9vw, 2.35rem)/1.18 var(--serif); font-variant-numeric: lining-nums; letter-spacing: -.012em; color: var(--hi); text-wrap: balance; }
+.gt .gt-rc__seg { display: inline-block; overflow: hidden; vertical-align: top; padding-block: .16em; margin-block: -.16em; white-space: nowrap; }
+.gt .gt-rc__seg > span { display: inline-block; transition: translate 1s var(--t-ease) calc(.3s + var(--i) * 110ms); }
+.gt .gt-rc[data-phase="armed"] .gt-rc__seg > span { translate: 0 108%; }
+.gt .gt-rc__line { display: block; height: 1px; background: linear-gradient(90deg, var(--t-navy), var(--t-line) 45%, transparent); transform-origin: left; transition: scale 1.2s var(--t-ease) .5s; }
+.gt .gt-rc[data-phase="armed"] .gt-rc__line { scale: 0 1; }
+.gt .gt-rc__cols { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s5) var(--s6); }
+.gt .gt-rc__rv { transition: opacity .8s var(--t-ease) calc(.7s + var(--i, 0) * 90ms), translate .9s var(--t-ease) calc(.7s + var(--i, 0) * 90ms); }
+.gt .gt-rc[data-phase="armed"] .gt-rc__rv { opacity: 0; translate: 0 14px; }
+.gt .gt-rc__col { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.gt .gt-rc__col small { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1.2 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--dim); }
+.gt .gt-rc__col small svg { color: var(--t-blue); }
+.gt .gt-rc__tel { display: grid; gap: 2px; justify-items: start; }
+.gt .gt-rc__tel a { display: inline-flex; align-items: center; min-height: 40px; font: 500 1.45rem/1 var(--mono); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; color: var(--hi); border-bottom: 1px solid var(--gold-line); }
+.gt .gt-rc__hours { font: 400 1rem/1.55 var(--sans); color: var(--ink); text-wrap: pretty; }
+
+/* biểu đồ tuần: ngày làm việc đặc, ngày nghỉ rỗng; hôm nay có chấm nhấn; trục giờ có hai đoạn làm việc */
+.gt .gt-rc__week { display: grid; gap: 12px; margin-top: 6px; }
+.gt .gt-rc__days { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.gt .gt-rc__days li { position: relative; display: grid; place-items: center; height: 32px; border: 1px solid var(--t-line); font: 600 11px/1 var(--mono); letter-spacing: .06em; color: var(--dim2); background: transparent; }
+.gt .gt-rc__days li[data-open="true"] { background: var(--t-navy); border-color: var(--t-navy); color: #fff; }
+.gt .gt-rc__days li[data-today="true"]::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50% !important; background: var(--gold); box-shadow: 0 0 0 3px rgba(201, 161, 79, .25); }
+.gt .gt-rc__axis { position: relative; height: 38px; margin-top: 2px; }
+.gt .gt-rc__axis::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 10px; background: repeating-linear-gradient(135deg, rgba(18, 32, 61, .09) 0 3px, transparent 3px 6px); }
+.gt .gt-rc__axis i { position: absolute; top: 20px; font: 500 10px/1 var(--mono); font-style: normal; color: var(--dim2); translate: -50% 0; }
+.gt .gt-rc__axis i::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 4px; background: var(--t-line); }
+.gt .gt-rc__axis b { position: absolute; top: 8px; height: 10px; background: linear-gradient(90deg, var(--t-navy), var(--t-blue)); transform-origin: left; transition: scale 1.1s var(--t-ease) 1.1s; }
+.gt .gt-rc__axis b span { position: absolute; left: 0; top: -17px; font: 600 10.5px/1 var(--mono); letter-spacing: .02em; color: var(--t-blue); white-space: nowrap; }
+.gt .gt-rc[data-phase="armed"] .gt-rc__axis b { scale: 0 1; }
+
+@media (max-width: 719px) {
+  .gt .gt-rc { grid-template-columns: 1fr; grid-template-rows: 64px auto; --notch: 0px;
+    -webkit-mask: none; mask: none; }
+  .gt .gt-rc__stub { border-right: 0; border-bottom: 2px dashed rgba(255, 255, 255, .35); justify-items: start; padding-left: var(--s5); }
+  .gt .gt-rc__pin { width: 42px; height: 42px; }
+  .gt .gt-rc__main { padding: var(--s5) var(--s4) var(--s4); }
+  .gt .gt-rc__cols { grid-template-columns: 1fr; }
+  .gt .gt-rc__tel a { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt .gt-rc, .gt .gt-rc * , .gt .gt-rc *::before, .gt .gt-rc *::after { transition: none !important; animation: none !important; }
+  .gt .gt-rc[data-phase="armed"] { clip-path: inset(0); translate: none; }
+  .gt .gt-rc[data-phase="armed"] .gt-rc__seg > span, .gt .gt-rc[data-phase="armed"] .gt-rc__rv, .gt .gt-rc[data-phase="armed"] .gt-rc__line, .gt .gt-rc[data-phase="armed"] .gt-rc__axis b { opacity: 1; translate: none; scale: 1; }
+}

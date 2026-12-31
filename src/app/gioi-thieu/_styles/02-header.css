@@ -1,0 +1,49 @@
+/* ======================= Đầu trang nổi ======================= */
+.gt > .gt-top { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 18px var(--pad); mix-blend-mode: normal; pointer-events: none; }
+.gt-top::before { content: ""; position: absolute; inset: 0 0 -40px 0; z-index: -1; background: linear-gradient(rgba(244, 242, 237, .94), rgba(244, 242, 237, .7) 55%, transparent); pointer-events: none; }
+.gt-top > * { pointer-events: auto; }
+.gt-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.gt-brand img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.gt-brand span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gt-brand b { font: 600 13px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.gt-brand i { font: italic 400 13px/1.2 var(--serif); color: var(--dim); }
+.gt-nav { display: flex; align-items: center; gap: 28px; }
+.gt-nav__cur { font: 500 12px/1 var(--mono); letter-spacing: .135em; text-transform: uppercase; white-space: nowrap; }
+.gt-nav__cur b { font-weight: 600; }
+.gt-nav__cur span { color: var(--dim); }
+.gt-nav__list { display: flex; gap: 2px; list-style: none; }
+.gt-nav__list a { position: relative; display: flex; align-items: center; padding: 10px 7px; font: 500 12px/1 var(--mono); letter-spacing: .075em; color: var(--dim2); transition: color .25s; }
+.gt-nav__list a::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 1px; background: var(--hi); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.gt-nav__list a:hover, .gt-nav__list a[aria-current="true"] { color: var(--hi); }
+.gt-nav__list a[aria-current="true"]::after, .gt-nav__list a:hover::after { transform: scaleX(1); }
+.gt-nav__tip { display: none; }
+.gt-nav__btn { display: none; align-items: center; gap: 10px; font: 600 13px/1 var(--mono); letter-spacing: .15em; text-transform: uppercase; padding: 10px 0; }
+.gt-nav__btn i { width: 22px; height: 7px; border-top: 1px solid var(--hi); border-bottom: 1px solid var(--hi); }
+.gt-top__bar { position: absolute; left: var(--pad); right: var(--pad); bottom: 0; height: 1px; background: var(--line); }
+.gt-top__bar::after { content: ""; position: absolute; inset: 0; background: var(--hi); transform: scaleX(var(--prog, 0)); transform-origin: left; }
+.gt-menu { position: fixed; inset: 0; z-index: -1; display: flex; align-items: center; padding: 90px var(--pad) 40px; background: rgba(244, 242, 237, .96); backdrop-filter: blur(18px); }
+.gt-menu[hidden] { display: none; }
+.gt-menu ol { list-style: none; width: 100%; }
+.gt-menu a { display: flex; gap: 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font: 400 clamp(1.7rem, 7vw, 3rem)/1.1 var(--serif); }
+.gt-menu b { font: 500 13px/1 var(--mono); letter-spacing: .105em; color: var(--dim); min-width: 28px; }
+.gt-menu span { text-transform: uppercase; letter-spacing: .02em; }
+.gt-menu a[aria-current="true"] { color: var(--hi); } .gt-menu a:not([aria-current]) { color: var(--dim); }
+@media (max-width: 1023px) { .gt-nav__list { display: none; } .gt-nav__btn { display: flex; } .gt-nav { gap: 18px; } }
+@media (max-width: 560px) { .gt-brand i { display: none; } .gt-nav__cur span { display: none; } }
+@media (min-width: 1024px) { .gt-nav__list a:hover .gt-nav__tip, .gt-nav__list a[aria-current="true"] .gt-nav__tip { display: none; } }
+/* Thanh chương ở đáy: máy tính bảng (600–1023px) hoặc màn cảm ứng từ 600px. Điện thoại giữ nút Menu cũ. */
+.gt-dock { display: none; }
+@media (min-width: 600px) and (max-width: 1023px), (min-width: 600px) and (pointer: coarse) {
+  .gt > .gt-dock { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); background: rgba(244, 242, 237, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line2); }
+  .gt-dock a { position: relative; min-height: 64px; display: grid; place-content: center; justify-items: center; gap: 5px; padding: 8px 2px; color: var(--dim2); text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color .2s, background .2s; }
+  .gt-dock a b { font: 500 13px/1 var(--mono); letter-spacing: .06em; }
+  .gt-dock a span { font: 400 .8rem/1.15 var(--sans); }
+  .gt-dock a::before { content: ""; position: absolute; top: -1px; left: 14%; right: 14%; height: 3px; background: #d6ae62; transform: scaleX(0); transition: transform .3s var(--ease); }
+  .gt-dock a[aria-current="true"] { color: var(--hi); background: rgba(13, 18, 32, .06); }
+  .gt-dock a[aria-current="true"]::before { transform: scaleX(1); }
+  .gt-dock a:active { background: rgba(13, 18, 32, .16); }
+  .gt-nav__list, .gt-nav__btn { display: none !important; }
+  .gt-menu { display: none !important; }
+  .gt { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+

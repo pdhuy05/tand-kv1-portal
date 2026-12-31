@@ -1,0 +1,144 @@
+/*
+ * /gioi-thieu — HỆ THỐNG GIAO DIỆN SÁNG (nhập SAU các tệp 01–11, ghi đè có chủ đích).
+ * Một nơi định nghĩa: token (màu, chữ, khoảng cách, bóng), lưới, khuôn chương, thẻ, nút, điều hướng, sơ đồ địa bàn.
+ * Quy tắc: nền ngà sáng; MỘT màu nhấn vàng đồng; chữ phụ đạt tương phản ≥ 4.5:1; mục chạm ≥ 44px.
+ */
+.gt {
+  /* màu */
+  --bg: #f4f2ed; --ink: #151a26; --hi: #0d1220; --on-hi: #fff;
+  --dim: #46505f; --dim2: #5b6577;
+  --gold: #c9a14f; --gold-2: #e3c27a; --gold-ink: #8a6512; --gold-soft: rgba(201, 161, 79, .16); --gold-line: rgba(201, 161, 79, .55);
+  --navy: #23304f; --sky: #dfeaf7;
+  --card: rgba(255, 255, 255, .82); --card-2: #fff;
+  --hair: rgba(21, 26, 38, .09); --hair-top: rgba(255, 255, 255, .95);
+  --line: rgba(21, 26, 38, .12); --line2: rgba(21, 26, 38, .26);
+  --glass: rgba(255, 255, 255, .74);
+  /* khoảng cách: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+  /* chữ */
+  --fs-display: clamp(2.6rem, 6vw, 5.5rem); --fs-h2: clamp(2rem, 4vw, 3.5rem); --fs-h3: 1.5rem; --fs-body: 1.0625rem; --fs-cap: .8125rem;
+  /* bóng: thẻ / nổi */
+  --sh-card: 0 1px 0 rgba(255, 255, 255, .95) inset, 0 18px 36px -22px rgba(35, 48, 79, .38), 0 2px 8px rgba(35, 48, 79, .07);
+  --sh-float: 0 1px 0 #fff inset, 0 34px 64px -28px rgba(35, 48, 79, .5), 0 6px 18px rgba(35, 48, 79, .1);
+  --pad: clamp(16px, 4vw, 48px);
+}
+.gt :focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
+::selection { background: var(--gold-soft); }
+
+/* ---------- Nền: hai vệt sáng mềm phía trên canvas (trời + hơi ấm) cho cảm giác không gian ---------- */
+.gt::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(190, 215, 245, .55), transparent 70%),
+    radial-gradient(900px 480px at 96% 4%, rgba(236, 205, 140, .32), transparent 72%),
+    radial-gradient(1200px 420px at 50% 112%, rgba(201, 161, 79, .14), transparent 70%);
+}
+
+/* ---------- Lưới: container 1280 ---------- */
+.gt-wrap { max-width: 1280px; padding-inline: var(--pad); }
+.gt-ch { padding-block: clamp(var(--s9), 12vw, var(--s10)) clamp(var(--s8), 8vw, var(--s9)); }
+.gt-ch--tl { padding: 0; }
+.gt-ch + .gt-ch { border-top: 1px solid var(--hair); }
+
+/* ---------- Khuôn chương: nhãn → tiêu đề → câu dẫn ---------- */
+.gt-head { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s4) var(--s5); align-items: end; margin-bottom: clamp(var(--s7), 6vw, var(--s8)); }
+.gt-head__no { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s3); transform-origin: left; font: 500 var(--fs-cap)/1 var(--mono); letter-spacing: .16em; color: var(--dim); }
+.gt-head__no b { font: 600 var(--fs-cap)/1 var(--mono); letter-spacing: .12em; color: var(--gold-ink); }
+.gt-head__no b::after { content: ""; display: inline-block; width: 40px; height: 1px; margin-left: var(--s3); vertical-align: middle; background: var(--gold-line); }
+.gt-head__no span { text-transform: uppercase; }
+.gt-head__title { grid-column: 1 / -1; font-size: var(--fs-h2); line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; color: var(--hi); }
+.gt-head__lead { grid-column: 1 / -1; max-width: 62ch; font: 400 var(--fs-body)/1.65 var(--sans); color: var(--dim); }
+@media (min-width: 1000px) {
+  .gt-head__title { grid-column: 1 / span 7; }
+  .gt-head__lead { grid-column: 9 / span 4; align-self: end; padding-bottom: .4em; }
+}
+.gt-tl__head .gt-head { margin: 0; }
+/* ghi đè quy tắc riêng từng chương trong các tệp 01–11 → mọi chương dùng đúng MỘT khuôn */
+.gt .gt-head__no b, .gt .gt-tl .gt-head__no b, .gt .gt-tl.is-live .gt-head__no b { font: 600 var(--fs-cap)/1 var(--mono); letter-spacing: .12em; color: var(--gold-ink); }
+.gt .gt-ch--terr .gt-head__title, .gt .gt-ch--fac .gt-head__title, .gt .gt-ch--org .gt-head__title, .gt .gt-ch--pow .gt-head__title, .gt .gt-ch--fil .gt-head__title { font-size: var(--fs-h2); line-height: 1.14; letter-spacing: -.015em; }
+.gt .gt-ch--pow .gt-head, .gt .gt-ch--fil .gt-head, .gt .gt-ch--org .gt-head { margin-bottom: clamp(var(--s6), 4vw, var(--s7)); }
+
+/* ---------- Chữ ---------- */
+.gt-h1 { font-size: var(--fs-display); line-height: 1.06; color: var(--hi); }
+.gt-t:last-child { color: var(--gold-ink); }
+.gt-lead, .gt-pw__text { font-size: var(--fs-body); line-height: 1.65; }
+.gt-eyebrow { display: flex; align-items: center; gap: var(--s3); color: var(--dim); }
+.gt-eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); }
+.gt-sp__title { font-size: var(--fs-h2); line-height: 1.16; color: var(--hi); }
+.gt-sp__title em, .gt-head__title em { color: var(--gold-ink); }
+.gt-kicker span { background: var(--gold); box-shadow: 0 0 0 5px var(--gold-soft); }
+
+/* ---------- Thẻ: kính trắng, viền sáng phía trên, bóng mềm ---------- */
+.gt-stat, .gt-grp, .gt-pw__stage, .gt-terr__side {
+  position: relative; border: 1px solid var(--hair); border-top-color: var(--hair-top);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .62)); box-shadow: var(--sh-card);
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  transition: transform .45s var(--ease), border-color .3s, box-shadow .45s var(--ease), background .3s, opacity .5s;
+}
+.gt-grp li { position: relative; border: 1px solid var(--hair); background: rgba(255, 255, 255, .78); box-shadow: 0 1px 0 #fff inset, 0 10px 22px -16px rgba(35, 48, 79, .35); transition: transform .45s var(--ease), border-color .3s, box-shadow .45s var(--ease), opacity .5s; }
+.gt-stat { padding: var(--s5) var(--s5) var(--s4); }
+.gt-stat dt { background: linear-gradient(180deg, var(--hi), #3a4b78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gt-stat dd { color: var(--dim); }
+.gt-terr__side, .gt-atlas__stage { box-shadow: var(--sh-float); }
+.gt .gt-terr__side { position: sticky; }
+.gt-terr__side { border-top: 2px solid var(--gold); background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .86)); }
+.gt-stat:hover, .gt-grp li:hover { transform: translateY(-4px); border-color: var(--gold-line); box-shadow: var(--sh-float); }
+.gt-stat::after, .gt-grp li::after, .gt-pw__stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(201, 161, 79, .2), transparent 62%); }
+.gt-stat:hover::after, .gt-grp li:hover::after, .gt-pw__stage:hover::after { opacity: 1; }
+@media (hover: none) { .gt-stat:hover, .gt-grp li:hover { transform: none; } }
+.gt-grp[data-on="true"] { border-color: var(--gold-line); box-shadow: var(--sh-float); }
+.gt-grp__so, .gt-ward__stt { color: var(--hi); }
+.gt-ward__stt { color: var(--dim2); }
+
+/* ---------- Màu nhấn duy nhất: vàng đồng ---------- */
+.gt-nav__list a { color: var(--dim2); }
+.gt-nav__list a:hover { color: var(--hi); }
+.gt-nav__list a[aria-current="true"] { color: var(--gold-ink); }
+.gt-nav__list a::after { background: var(--gold); }
+.gt-nav__cur b { color: var(--gold-ink); }
+.gt-nav__btn i { border-color: var(--hi); }
+.gt-top__bar::after { background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
+.gt-menu { background: rgba(244, 242, 237, .97); }
+.gt-menu a[aria-current="true"] { color: var(--gold-ink); }
+.gt-pw__tabs button::before { background: var(--gold); }
+.gt-pw__tabs button:hover { color: var(--hi); }
+.gt-pw__tabs button[aria-selected="true"], .gt-pw__tabs button[aria-selected="true"] b { color: var(--gold-ink); }
+.gt-tl__no b, .gt-next__t b, .gt-pw__no { color: var(--gold-ink); }
+.gt-tl__tag { border-color: var(--gold-line); color: var(--gold-ink); background: var(--gold-soft); }
+.gt-next { border-color: var(--hair); } .gt-next:hover { border-color: var(--gold-line); color: var(--gold-ink); }
+.gt-pw__ghost { color: rgba(201, 161, 79, .12); }
+.gt-dock { background: rgba(255, 255, 255, .92) !important; }
+.gt-dock a::before { background: var(--gold); }
+.gt-dock a[aria-current="true"] { color: var(--gold-ink); background: var(--gold-soft); }
+
+/* ---------- Nút: chính (vàng) / phụ (viền) — cao ≥ 44px ---------- */
+.gt-cta, .gt-cue { min-height: 44px; }
+.gt-cta { display: inline-flex; align-items: center; gap: var(--s2); padding: 0 var(--s5); font: 600 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: #1a1406; background: linear-gradient(180deg, #e3c27a, var(--gold)); border: 1px solid #b88f3a; box-shadow: 0 10px 24px -12px rgba(138, 101, 18, .8), 0 1px 0 rgba(255, 255, 255, .6) inset; transition: transform .3s var(--ease), box-shadow .3s; }
+.gt-cta i { font-style: normal; transition: transform .3s var(--ease); }
+.gt-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -12px rgba(138, 101, 18, .85), 0 1px 0 rgba(255, 255, 255, .6) inset; }
+.gt-cta:hover i { transform: translateX(4px); }
+.gt-cue { border-color: var(--line2); background: rgba(255, 255, 255, .6); color: var(--hi); }
+.gt-cue:hover { background: var(--hi); color: var(--on-hi); border-color: var(--hi); }
+.gt-cue i { background: linear-gradient(var(--hi), transparent); }
+
+/* ---------- Điều hướng: logo · 7 chương (số + tên) · nút Nộp hồ sơ ---------- */
+.gt-nav { gap: var(--s5); }
+.gt-nav__tip { display: none; }
+.gt-top::before { background: linear-gradient(rgba(244, 242, 237, .96), rgba(244, 242, 237, .78) 60%, transparent); }
+.gt-brand b { color: var(--hi); } .gt-brand i { color: var(--dim); }
+@media (min-width: 1360px) {
+  .gt-nav__cur { display: none; }
+  .gt-nav__list a { padding-inline: 9px; gap: 6px; }
+  .gt-nav__list .gt-nav__tip, .gt-nav__list a:hover .gt-nav__tip, .gt-nav__list a[aria-current="true"] .gt-nav__tip { display: inline; letter-spacing: .02em; text-transform: none; font-family: var(--sans); font-size: 13px; font-weight: 500; }
+  .gt-nav__list li:last-child { display: none; }
+}
+@media (max-width: 1023px) { .gt-cta { display: none; } }
+@media (min-width: 600px) and (max-width: 1023px), (min-width: 600px) and (pointer: coarse) { .gt-cta { display: none; } }
+
+/* ---------- Hero ---------- */
+.gt-stage::before { background: linear-gradient(to top, rgba(244, 242, 237, .96), rgba(244, 242, 237, .5) 52%, transparent); }
+.gt-stage::after { background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(244, 242, 237, .55)); }
+.gt-sub { color: var(--dim); }
+.gt-slogan, .gt-hint { color: var(--dim); }
+.gt-hint b { color: var(--hi); border-color: var(--line2); }
+

@@ -1,0 +1,96 @@
+/* Trang chào — vừa khít 1 màn hình (100svh), không cuộn. Dùng biến màu Newsprint: --paper --ink --rule --accent --muted */
+.wl {
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  position: relative;
+  height: 100svh;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: clamp(14px, 2.4vw, 30px) clamp(18px, 3.4vw, 48px);
+  overflow: hidden;
+  /* Lớp sáng phủ lên hoa văn nền: giữ hoa văn thấp thoáng, chữ luôn rõ */
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 46%, color-mix(in srgb, var(--paper) 97%, transparent) 0%, color-mix(in srgb, var(--paper) 84%, transparent) 70%, color-mix(in srgb, var(--paper) 70%, transparent) 100%);
+}
+
+/* ---- Khung viền kép + góc đỏ ---- */
+.wl-frame { position: absolute; inset: clamp(8px, 1.5vw, 18px); border: 2px solid var(--ink); pointer-events: none; animation: wl-fade 0.8s both; }
+.wl-frame::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.wl-corner { position: absolute; width: 14px; height: 14px; background: var(--accent); border: 2px solid var(--paper); box-sizing: content-box; }
+.wl-corner--tl { top: -8px; left: -8px; } .wl-corner--tr { top: -8px; right: -8px; }
+.wl-corner--bl { bottom: -8px; left: -8px; } .wl-corner--br { bottom: -8px; right: -8px; }
+
+.wl-top { position: relative; width: 100%; max-width: 1100px; margin: 0 auto; padding: clamp(6px, 1.2vh, 12px) 0; border-bottom: 1px solid var(--rule); animation: wl-up 0.9s var(--ease) both; }
+
+/* ---- Phần giữa: mọi cỡ tính theo chiều cao màn hình để luôn vừa ---- */
+.wl-stage {
+  position: relative;
+  min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: clamp(6px, 1.5vh, 18px) 0;
+  overflow-y: auto; /* chỉ là lưới an toàn cho màn hình rất thấp */
+}
+
+.wl-emblem { position: relative; display: grid; place-items: center; flex: none; width: clamp(86px, 23vh, 190px); aspect-ratio: 1; margin-bottom: clamp(10px, 2.6vh, 28px); }
+.wl-emblem img { position: relative; height: 76%; width: auto; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(17, 17, 17, 0.18)); animation: wl-up 0.9s 0.1s var(--ease) both; }
+.wl-halo { position: absolute; inset: -30%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 62%); animation: wl-fade 1.6s 0.1s ease-out both; }
+
+.wl-portal { margin: 0; font-size: clamp(10px, min(1.5vw, 1.9vh), 13px); font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted); animation: wl-up 0.9s 0.12s var(--ease) both; }
+.wl-court {
+  margin: clamp(6px, 1.4vh, 14px) auto 0;
+  max-width: 100%;
+  font-size: clamp(22px, min(4.4vw, 7vh), 54px);
+  font-weight: 900; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance;
+  color: var(--ink);
+  animation: wl-up 0.9s 0.18s var(--ease) both;
+}
+.wl-place { margin: clamp(4px, 1vh, 10px) 0 0; font-size: clamp(14px, min(2.3vw, 3.4vh), 24px); font-style: italic; color: #404040; animation: wl-up 0.9s 0.28s var(--ease) both; }
+
+.wl-rule { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(10px, 2.4vh, 26px); }
+.wl-rule i { display: block; width: clamp(36px, 9vw, 110px); height: 1px; background: var(--ink); animation: wl-grow 1s 0.4s var(--ease) both; }
+.wl-rule i:first-child { transform-origin: right; } .wl-rule i:last-child { transform-origin: left; }
+.wl-rule b { display: block; width: 8px; height: 8px; background: var(--accent); transform: rotate(45deg); }
+
+/* ---- Lối tắt: hàng thẻ gọn, tự xuống dòng giữa trang ---- */
+.wl-links { margin-top: clamp(12px, 3vh, 30px); width: 100%; max-width: 900px; }
+.wl-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.4vh, 12px); }
+.wl-links li { animation: wl-up 0.8s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 450ms); }
+.wl-links a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: clamp(44px, 6.4vh, 56px); padding: 0 18px;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  text-decoration: none; font-weight: 800; font-size: clamp(14px, 2vh, 16px); line-height: 1.2; white-space: nowrap;
+  transition: transform 0.18s, box-shadow 0.18s, background-color 0.18s, color 0.18s;
+}
+.wl-links a:hover, .wl-links a:focus-visible { background: var(--ink); color: var(--paper); transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--accent); }
+.wl-num { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.wl-links a:hover .wl-num, .wl-links a:focus-visible .wl-num { color: var(--paper); }
+.wl-arrow { transition: transform 0.18s; }
+.wl-links a:hover .wl-arrow, .wl-links a:focus-visible .wl-arrow { transform: translateX(4px); }
+
+/* Menu trống: viên thuốc ghi chú */
+.wl-note { margin: clamp(12px, 3vh, 28px) auto 0; width: max-content; max-width: 100%; padding: 9px 20px; border: 1px solid var(--ink); border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: clamp(13px, 1.9vh, 15px); color: #333; text-wrap: balance; animation: wl-up 0.9s 0.4s var(--ease) both; }
+
+/* ---- Chân trang: 1 dòng liên hệ + 1 dòng bản quyền ---- */
+.wl-foot { position: relative; width: 100%; max-width: 1100px; margin: 0 auto; padding-top: clamp(6px, 1.2vh, 12px); border-top: 1px solid var(--rule); text-align: center; font-size: clamp(11px, 1.6vh, 13px); color: var(--muted); animation: wl-up 0.9s 0.3s var(--ease) both; }
+.wl-foot address { font-style: normal; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; }
+.wl-dot { color: var(--accent); }
+.wl-copy { margin: 2px 0 0; font-size: clamp(10px, 1.5vh, 12px); }
+
+@media (max-width: 640px) {
+  .wl-foot address > span:nth-child(n+2) { display: none; } /* điện thoại: chỉ giữ địa chỉ */
+  .wl-portal { letter-spacing: 0.22em; }
+  .wl-links a { padding: 0 14px; }
+}
+@media (max-height: 520px) { .wl-top { display: none; } .wl-copy { display: none; } }
+
+@keyframes wl-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes wl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wl-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-frame, .wl-top, .wl-emblem img, .wl-halo, .wl-portal, .wl-court, .wl-place,
+  .wl-rule i, .wl-links li, .wl-note, .wl-foot { animation: none !important; }
+  .wl-links a, .wl-arrow { transition: none; }
+}

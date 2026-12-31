@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/*
+ * NEWSPRINT — hệ thống thiết kế dùng chung.
+ * Toàn bộ màu, phông, kẻ khung khai báo MỘT chỗ ở đây; các trang chỉ dùng lại
+ * qua class (bg-paper, text-ink, border-ink, text-accent, font-serif...) hoặc biến CSS.
+ */
+
+@theme inline {
+  --color-paper: #f9f9f7;   /* nền giấy báo */
+  --color-ink: #111111;     /* mực đen: chữ + đường kẻ */
+  --color-rule: #e5e5e0;    /* đường kẻ phụ */
+  --color-accent: #cc0000;  /* đỏ tòa soạn — chỉ dùng cho tin nóng, CTA, hover */
+
+  /* Toàn site dùng MỘT phông duy nhất: Nunito Sans. Giữ nguyên tên 4 biến/class (font-serif, font-body, font-sans, font-mono)
+     để các trang không phải sửa; muốn tách lại phông riêng cho nhãn/số thì chỉ cần đổi một dòng ở đây. */
+  --font-serif: var(--font-nunito), "Nunito Sans", system-ui, sans-serif;
+  --font-body: var(--font-nunito), "Nunito Sans", system-ui, sans-serif;
+  --font-sans: var(--font-nunito), "Nunito Sans", system-ui, sans-serif;
+  --font-mono: var(--font-nunito), "Nunito Sans", system-ui, sans-serif;
+}
+
+:root {
+  --paper: #f9f9f7;
+  --ink: #111111;
+  --rule: #e5e5e0;
+  --accent: #cc0000;
+
+  /* Tên biến cũ được giữ lại để khu quản trị (/admin/*) tự đổi giao diện theo Newsprint
+     mà không phải sửa từng chỗ dùng. */
+  --brand: var(--ink);          /* nút chính, tiêu đề, mục đang chọn */
+  --brand-dark: var(--accent);  /* trạng thái hover = đỏ tòa soạn */
+  --gold: var(--accent);
+  --muted: #525252;             /* neutral-600, đạt AA trên nền giấy */
+  --line: var(--ink);           /* đường kẻ khung */
+  --page: #eeeeea;              /* nền phụ: hover, ô nhập, hàng tiêu đề */
+  --navy: var(--ink);
+  --amber: var(--accent);
+  --teal: var(--ink);
+}
+
+html { color-scheme: light; }
+/* Ẩn mọi thanh cuộn (trang chính, menu quản trị, danh mục...) nhưng vẫn cuộn được bằng chuột/phím/cảm ứng.*/
+html { scrollbar-width: none; -ms-overflow-style: none; }
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* Nền hoa văn trống đồng cho MỌI trang (kể cả khu quản trị và trang Bản tin trên TV).
+   Dùng lớp cố định phủ kín khung nhìn thay vì background-attachment: fixed (iOS và nhiều TV box chạy lỗi cái đó):
+   trang dài thì chữ cuộn còn hoa văn đứng yên, ảnh luôn phủ vừa khít và cắt giữa theo tỉ lệ màn hình.
+   Các khối nội dung dùng bg-paper vẫn là nền đặc nên chữ không bao giờ đè lên hoa văn. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--paper) url("/images/background.png") center / cover no-repeat;
+}
+@media print { body::before { display: none; } }
+
+input, select, button, textarea { font: inherit; }
+
+/* Ép dùng số thẳng hàng (lining) cho mọi chữ dùng class font-serif (tên tòa, tiêu đề, ngày tháng).
+   Nunito Sans vốn đã dùng số thẳng hàng; giữ quy tắc để kết quả không đổi nếu sau này đổi phông. */
+.font-serif { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+
+/* Tiêu điểm bàn phím: vòng đen dày, chỉ hiện khi dùng phím */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+input[type="search"]:focus-visible,
+input[type="date"]:focus-visible { outline: none; }
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+/* ---------- Hình học sắc cạnh: không bo góc, không bóng mềm, không blur ---------- */
+*, *::before, *::after { border-radius: 0 !important; }
+.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
+.backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md { backdrop-filter: none !important; }
+
+/* ---------- Tiện ích Newsprint ---------- */
+.sharp-corners { border-radius: 0 !important; }
+
+/* Bóng cứng lệch 4px + nhích nhẹ: hiệu ứng "tờ báo cắt rời" */
+.hard-shadow-hover { transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
+.hard-shadow-hover:hover {
+  box-shadow: 4px 4px 0 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+/* Lưới ô li mảnh phủ lên các khối lớn */
+.newsprint-texture { position: relative; }
+.newsprint-texture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(0deg, transparent 98%, rgba(0, 0, 0, 0.02) 100%),
+    linear-gradient(90deg, transparent 98%, rgba(0, 0, 0, 0.02) 100%);
+  background-size: 3px 3px;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Chấm bán sắc (halftone) cho khung ảnh giữ chỗ */
+.halftone {
+  background-image: radial-gradient(#000 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Chữ cái đầu đoạn phóng lớn */
+.drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 4.5rem;
+  line-height: 0.8;
+  padding: 0.35rem 0.6rem 0 0;
+  color: var(--ink);
+}
+
+/* Dải chữ chạy ngang (ticker) */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track { animation: ticker 40s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+
+/* Hoạt ảnh dùng chung (khung xem trước, modal, danh sách) — nhanh, cơ học */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .ticker-track { animation: none; }
+  .ticker { overflow-x: auto; }
+}
+
+/* Cuộn mượt khi bấm mục lục (#lich-su, #dia-ban...). Tôn trọng người dùng bật "giảm chuyển động". */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

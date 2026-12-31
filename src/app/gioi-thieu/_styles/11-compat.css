@@ -1,0 +1,3 @@
+/* ======================= Tương thích ======================= */
+@media (scripting: none) { .gt-hero { height: auto; } .gt-poster { position: relative; height: auto; } .gt-stage { position: relative; height: auto; margin-top: 0; } .gt-scene { position: static; opacity: 1 !important; transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .gt * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

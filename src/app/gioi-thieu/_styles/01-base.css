@@ -1,0 +1,32 @@
+/*
+ * /gioi-thieu — bảng kiểu riêng của trang (nhập từ page.tsx, không đụng globals.css). Mọi thứ nằm dưới .gt.
+ * MỘT thế giới thị giác: canvas WebGL cố định phía sau, chữ HTML thật phía trên. Nền đen khói, chữ trắng bạc,
+ * kính khói + đường kẻ mảnh thay cho thẻ bo góc. Serif cỡ lớn cho tiêu đề, sans cho nội dung, mono nhỏ cho nhãn.
+ * Chế độ tĩnh (không WebGL / giảm chuyển động): ảnh phối cảnh gốc thay cảnh 3D, không ghim cuộn.
+ * Lưu ý: globals.css ép border-radius:0 !important toàn site → trang này vốn không dùng bo góc.
+ */
+.gt {
+  --bg: #f4f2ed; --ink: #151a26; --dim: #4a5262; --dim2: #626b7d; --hi: #0d1220; --on-hi: #ffffff;
+  --line: rgba(21, 26, 38, .12); --line2: rgba(21, 26, 38, .26);
+  --glass: rgba(255, 255, 255, .72);
+  --serif: var(--font-nunito, "Nunito Sans"), system-ui, sans-serif;
+  --sans: var(--font-nunito, "Nunito Sans"), system-ui, sans-serif;
+  --mono: var(--font-nunito, "Nunito Sans"), system-ui, sans-serif;
+  --pad: clamp(20px, 5vw, 72px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  position: relative; display: block; overflow-x: clip;
+  background: var(--bg); color: var(--ink); font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.gt :where(p, ol, ul, dl, dd, figure, h1, h2, h3, h4, blockquote) { margin: 0; padding: 0; }
+.gt :focus-visible { outline: 2px solid var(--hi); outline-offset: 3px; }
+.gt button { cursor: pointer; font: inherit; color: inherit; background: none; border: 0; text-align: left; }
+.gt a { color: inherit; text-decoration: none; }
+.gt .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.gt h1, .gt h2, .gt h3, .gt h4 { font-family: var(--serif); font-variant-numeric: lining-nums; font-weight: 400; color: var(--ink); }
+.gt-canvas { position: fixed; inset: 0; width: 100%; height: 100svh; z-index: 0; display: block; pointer-events: none; opacity: 0; transition: opacity 1.2s; touch-action: pan-y; }
+.gt[data-mode="webgl"][data-ready] .gt-canvas { opacity: 1; }
+.gt[data-mode="static"] .gt-canvas, .gt[data-mode="init"] .gt-canvas { display: none; }
+.gt > :not(.gt-canvas) { position: relative; z-index: 1; }
+.gt-wrap { max-width: 1480px; margin: 0 auto; padding: 0 var(--pad); }
+.gt-eyebrow { font: 500 13px/1.6 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }

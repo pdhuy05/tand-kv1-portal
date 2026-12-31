@@ -1,0 +1,187 @@
+/* ===== Trợ lý AI "Cú Công Lý": mascot + khung chat. Dùng biến màu của site (--paper, --ink, --accent, --muted). ===== */
+.ai-root { position: fixed; right: 16px; bottom: 16px; z-index: 60; }
+@media print { .ai-root, .ai-panel { display: none !important; } }
+
+/* ---------- Mascot ---------- */
+.owl { display: block; width: 100%; height: 100%; overflow: visible; }
+.owl-body { transform-box: fill-box; transform-origin: 50% 100%; }
+.owl-eyes { transform-box: fill-box; transform-origin: 50% 50%; }
+.owl-beam { transform-box: view-box; transform-origin: 104px 50px; }
+.owl-wing-l { transform-box: fill-box; transform-origin: 80% 10%; }
+.owl-pupils { transform-box: fill-box; transform-origin: 50% 50%; }
+.owl-dots, .owl-spark, .owl-ok, .owl-err { opacity: 0; }
+
+.owl[data-state="idle"] .owl-body { animation: owl-float 3.4s ease-in-out infinite; }
+.owl[data-state="idle"] .owl-eyes { animation: owl-blink 5s infinite; }
+.owl[data-state="idle"] .owl-beam { animation: owl-rock-soft 5s ease-in-out infinite; }
+
+.owl[data-state="thinking"] .owl-body { animation: owl-float 1.6s ease-in-out infinite; }
+.owl[data-state="thinking"] .owl-beam { animation: owl-rock 1s ease-in-out infinite; }
+.owl[data-state="thinking"] .owl-pupils { animation: owl-look 1.8s ease-in-out infinite; }
+.owl[data-state="thinking"] .owl-dots { opacity: 1; }
+.owl[data-state="thinking"] .owl-dots circle { animation: owl-dot 1.2s infinite both; }
+.owl[data-state="thinking"] .owl-dots circle:nth-child(2) { animation-delay: .2s; }
+.owl[data-state="thinking"] .owl-dots circle:nth-child(3) { animation-delay: .4s; }
+
+.owl[data-state="working"] .owl-body { animation: owl-bob .45s ease-in-out infinite; }
+.owl[data-state="working"] .owl-beam { animation: owl-rock .6s ease-in-out infinite; }
+.owl[data-state="working"] .owl-spark { opacity: 1; animation: owl-spark .8s ease-in-out infinite; }
+
+.owl[data-state="success"] .owl-body { animation: owl-hop .7s cubic-bezier(.3,.7,.4,1) both; }
+.owl[data-state="success"] .owl-ok { opacity: 1; animation: owl-pop .4s cubic-bezier(.2,.9,.3,1.4) both; }
+.owl[data-state="success"] .owl-eyes { animation: owl-blink 1.2s 1; }
+
+.owl[data-state="error"] .owl-body { animation: owl-shake .5s both; }
+.owl[data-state="error"] .owl-err { opacity: 1; animation: owl-pop .4s cubic-bezier(.2,.9,.3,1.4) both; }
+
+.ai-launcher:hover .owl-wing-l, .ai-launcher:focus-visible .owl-wing-l { animation: owl-wave .7s ease-in-out 2; }
+.owl--still *, .owl--still { animation: none !important; }
+
+@keyframes owl-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes owl-bob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.5deg); } }
+@keyframes owl-blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes owl-rock { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes owl-rock-soft { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes owl-look { 0%,100% { transform: translateX(-2.5px); } 50% { transform: translateX(2.5px); } }
+@keyframes owl-dot { 0%,80%,100% { opacity: .15; } 40% { opacity: 1; } }
+@keyframes owl-spark { 0%,100% { transform: scale(.7) rotate(0); opacity: .4; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+@keyframes owl-hop { 0% { transform: translateY(0) scale(1,1); } 20% { transform: translateY(0) scale(1.06,.92); } 50% { transform: translateY(-16px) scale(.96,1.05); } 80% { transform: translateY(0) scale(1.05,.94); } 100% { transform: translateY(0) scale(1,1); } }
+@keyframes owl-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes owl-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes owl-wave { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+
+/* ---------- Nút nổi + bóng thoại ---------- */
+.ai-launcher { position: relative; display: block; width: 84px; height: 92px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(3px 4px 0 rgba(17,17,17,.9)); transition: transform .2s; }
+.ai-launcher:active { cursor: grabbing; }
+/* Nút ẩn con cú: hiện khi rê chuột vào (màn hình cảm ứng thì luôn hiện) */
+.ai-hide { position: absolute; top: -8px; left: -8px; z-index: 2; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.ai-root:hover .ai-hide, .ai-hide:focus-visible { opacity: 1; }
+@media (hover: none) { .ai-hide { opacity: 1; } }
+.ai-hide:hover { background: var(--ink); color: var(--paper); }
+/* Tab nhỏ để gọi con cú trở lại khi đã ẩn */
+.ai-restore { position: fixed; right: 0; bottom: 16px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 8px; border: 2px solid var(--ink); border-right: 0; background: var(--paper); color: var(--ink); font: 700 12px/1 var(--font-nunito), "Nunito Sans", system-ui, sans-serif; cursor: pointer; opacity: .6; box-shadow: -3px 3px 0 var(--ink); transition: opacity .15s, transform .15s; }
+.ai-restore:hover, .ai-restore:focus-visible { opacity: 1; transform: translateX(-2px); }
+.ai-restore-badge { min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 11px; border-radius: 999px; }
+@media print { .ai-restore { display: none !important; } }
+.ai-launcher:hover { transform: translateY(-3px) scale(1.04); }
+.ai-launcher:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.ai-badge { position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; background: var(--accent); color: #fff; font: 700 12px/1 var(--font-nunito), "Nunito Sans", system-ui, sans-serif; border: 2px solid var(--ink); border-radius: 999px; }
+.ai-bubble { position: absolute; right: 74px; bottom: 56px; width: max-content; max-width: min(260px, calc(100vw - 120px)); padding: 10px 12px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-size: 13px; line-height: 1.4; animation: ai-bubble-in .35s cubic-bezier(.2,.9,.3,1.3) both; }
+.ai-bubble::after { content: ""; position: absolute; right: -9px; bottom: 14px; width: 14px; height: 14px; background: var(--paper); border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); transform: rotate(45deg); }
+.ai-bubble button { position: absolute; top: -10px; left: -10px; width: 22px; height: 22px; border: 2px solid var(--ink); background: var(--paper); font-size: 12px; line-height: 1; cursor: pointer; }
+@keyframes ai-bubble-in { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* ---------- Khung chat ---------- */
+.ai-panel { position: fixed; right: 16px; bottom: 16px; z-index: 61; display: flex; flex-direction: column; width: min(450px, calc(100vw - 24px)); height: min(720px, calc(100dvh - 32px)); background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); transform-origin: 100% 100%; animation: ai-open .3s cubic-bezier(.2,.9,.3,1.15) both; }
+@keyframes ai-open { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .ai-panel { inset: 0; width: auto; height: auto; box-shadow: none; border: 0; } .ai-root { right: 10px; bottom: 10px; } }
+
+.ai-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--ink); color: var(--paper); }
+.ai-head-owl { width: 44px; height: 48px; flex: none; background: var(--paper); border: 2px solid var(--paper); padding: 2px; }
+.ai-head h2 { margin: 0; font-family: var(--font-serif, "Nunito Sans", system-ui, sans-serif); font-size: 17px; font-weight: 700; line-height: 1.1; }
+.ai-head p { margin: 2px 0 0; font: 10.5px/1.2 var(--font-nunito), "Nunito Sans", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.ai-icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid rgba(255,255,255,.45); background: transparent; color: var(--paper); cursor: pointer; transition: background .15s, color .15s; }
+.ai-icon-btn:hover { background: var(--paper); color: var(--ink); }
+.ai-icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ai-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 14px 12px; scroll-behavior: smooth; overscroll-behavior: contain; }
+.ai-msg { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; animation: ai-msg-in .3s ease both; }
+.ai-msg--user { align-items: flex-end; }
+.ai-msg--bot { align-items: flex-start; }
+@keyframes ai-msg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ai-who { font: 10px/1 var(--font-nunito), "Nunito Sans", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ai-bub { max-width: 92%; padding: 9px 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.ai-bub p { margin: 0 0 .5em; } .ai-bub p:last-child { margin-bottom: 0; }
+.ai-bub ul, .ai-bub ol { margin: .3em 0 .5em 1.2em; padding: 0; } .ai-bub li { margin: .15em 0; }
+.ai-bub code { padding: 0 4px; background: rgba(17,17,17,.08); font: 12.5px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; }
+.ai-msg--user .ai-bub { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+.ai-msg--bot .ai-bub { background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(17,17,17,.9); }
+.ai-bub--err { border-color: var(--accent) !important; color: var(--accent); }
+.ai-files { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.ai-file-tag { padding: 2px 6px; border: 1px solid var(--ink); background: #fff; font: 11px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ai-status { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font: 12px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; color: var(--muted); }
+.ai-spin { width: 14px; height: 14px; border: 2px solid var(--ink); border-top-color: transparent; border-radius: 50%; animation: ai-rot .7s linear infinite; }
+@keyframes ai-rot { to { transform: rotate(360deg); } }
+
+/* ---------- Màn hình chào + gợi ý nhanh ---------- */
+.ai-hello { text-align: center; padding: 8px 4px 4px; animation: ai-msg-in .5s ease both; }
+.ai-hello .ai-hello-owl { width: 112px; height: 120px; margin: 0 auto 6px; filter: drop-shadow(3px 4px 0 rgba(17,17,17,.9)); }
+.ai-hello h3 { margin: 4px 0 4px; font-family: var(--font-serif, "Nunito Sans", system-ui, sans-serif); font-size: 20px; }
+.ai-hello p { margin: 0 auto 10px; max-width: 330px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.ai-safe { margin: 10px 0 14px; padding: 8px 10px; border-left: 4px solid var(--ink); background: #f0f0ee; text-align: left; font-size: 12.5px; line-height: 1.45; }
+.ai-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ai-chip { padding: 9px 10px; border: 2px solid var(--ink); background: #fff; text-align: left; font-size: 12.5px; font-weight: 600; line-height: 1.3; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s, color .15s; opacity: 0; animation: ai-msg-in .4s ease forwards; }
+.ai-chip:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); background: var(--ink); color: var(--paper); }
+.ai-chip small { display: block; margin-top: 3px; font: 400 11px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; opacity: .7; }
+
+/* ---------- Thẻ đề xuất hành động ---------- */
+.ai-card { width: 100%; border: 2px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); animation: ai-card-in .4s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes ai-card-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+.ai-card[data-risk="danger"] { border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent); }
+.ai-card[data-status="applied"] { background: #f4f9f4; }
+.ai-card[data-status="rejected"], .ai-card[data-status="undone"] { opacity: .65; }
+.ai-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--ink); color: var(--paper); font: 10.5px/1 var(--font-nunito), "Nunito Sans", system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
+.ai-card[data-risk="danger"] .ai-card-top { background: var(--accent); }
+.ai-chip-st { padding: 2px 6px; border: 1px solid currentColor; }
+.ai-card h4 { margin: 0; padding: 9px 10px 4px; font-family: var(--font-serif, "Nunito Sans", system-ui, sans-serif); font-size: 15px; line-height: 1.3; }
+.ai-card .ai-sum { margin: 0; padding: 0 10px 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.ai-rows { margin: 4px 0 0; border-top: 1px solid rgba(17,17,17,.2); }
+.ai-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 6px 10px; border-bottom: 1px solid rgba(17,17,17,.12); font-size: 12.5px; line-height: 1.4; }
+.ai-row dt { font: 11px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; color: var(--muted); }
+.ai-row dd { margin: 0; overflow-wrap: anywhere; }
+.ai-row del { color: var(--muted); text-decoration-thickness: 1.5px; }
+.ai-row .ai-arrow { margin: 0 4px; color: var(--accent); }
+.ai-row[data-unc="1"] { background: #fff6d6; }
+.ai-unc { display: inline-block; margin-left: 6px; padding: 0 5px; background: var(--accent); color: #fff; font: 700 10px/16px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; }
+.ai-more { display: block; width: 100%; padding: 6px; border: 0; background: #f0f0ee; font: 11.5px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; cursor: pointer; }
+.ai-more:hover { background: var(--ink); color: var(--paper); }
+.ai-confirm { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; background: #fff0f0; font-size: 12.5px; line-height: 1.4; cursor: pointer; }
+.ai-confirm input { margin-top: 2px; accent-color: var(--accent); }
+.ai-btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px 10px; }
+.ai-btn { min-height: 36px; padding: 0 14px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); font: 600 12px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s, color .15s; }
+.ai-btn:hover:not(:disabled) { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 var(--accent); }
+.ai-btn--ghost { background: transparent; color: var(--ink); }
+.ai-btn--ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.ai-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ai-note { padding: 0 10px 10px; font-size: 12px; color: var(--muted); }
+.ai-note--err { color: var(--accent); font-weight: 600; }
+.ai-batch { width: 100%; }
+
+/* ---------- Ô soạn tin ---------- */
+.ai-foot { padding: 8px 10px 10px; border-top: 2px solid var(--ink); background: var(--paper); }
+.ai-att { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 8px; }
+.ai-att-item { position: relative; flex: none; display: flex; align-items: center; gap: 6px; max-width: 190px; min-height: 44px; padding: 4px 22px 4px 4px; border: 1.5px solid var(--ink); background: #fff; font-size: 11.5px; animation: ai-msg-in .25s ease both; }
+.ai-att-item img { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--ink); }
+.ai-att-item .ai-att-ico { width: 36px; height: 36px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 700 10px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; }
+.ai-att-item span.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-att-item small { display: block; font: 10px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; color: var(--muted); }
+.ai-att-item .x { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border: 0; background: transparent; font-size: 14px; line-height: 1; cursor: pointer; }
+.ai-att-item .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width .2s; }
+.ai-att-item[data-st="error"] { border-color: var(--accent); color: var(--accent); }
+.ai-compose { display: flex; align-items: flex-end; gap: 8px; }
+.ai-compose textarea { flex: 1; min-height: 44px; max-height: 140px; padding: 10px 10px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.4; resize: none; border-radius: 0; }
+.ai-compose textarea:focus { outline: none; box-shadow: 3px 3px 0 var(--ink); }
+.ai-compose .ai-square { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.ai-compose .ai-square--ghost { background: #fff; color: var(--ink); }
+.ai-compose .ai-square:hover:not(:disabled) { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 var(--accent); }
+.ai-compose .ai-square:disabled { opacity: .4; cursor: not-allowed; }
+.ai-hint { margin: 6px 0 0; font: 10.5px/1.3 var(--font-nunito), "Nunito Sans", system-ui, sans-serif; color: var(--muted); }
+
+.ai-drop { position: absolute; inset: 8px; z-index: 5; display: grid; place-items: center; border: 3px dashed var(--ink); background: rgba(249,249,247,.94); font: 700 14px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; pointer-events: none; animation: ai-msg-in .15s ease both; }
+
+/* ---------- Lịch sử ---------- */
+.ai-hist { position: absolute; inset: 0; z-index: 4; overflow-y: auto; padding: 12px; background: var(--paper); animation: ai-msg-in .2s ease both; }
+.ai-hist h3 { margin: 0 0 8px; font: 700 11px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.ai-hist-item { display: flex; align-items: stretch; margin-bottom: 8px; border: 2px solid var(--ink); background: #fff; }
+.ai-hist-item button.o { flex: 1; padding: 9px 10px; border: 0; background: transparent; text-align: left; cursor: pointer; font-size: 13px; line-height: 1.3; }
+.ai-hist-item button.o:hover { background: var(--ink); color: var(--paper); }
+.ai-hist-item small { display: block; margin-top: 3px; font: 10.5px var(--font-nunito), "Nunito Sans", system-ui, sans-serif; opacity: .65; }
+.ai-hist-item button.d { width: 36px; border: 0; border-left: 2px solid var(--ink); background: transparent; cursor: pointer; }
+.ai-hist-item button.d:hover { background: var(--accent); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-panel, .ai-msg, .ai-card, .ai-chip, .ai-bubble, .ai-hello, .ai-hist, .ai-att-item, .ai-drop { animation: none !important; opacity: 1 !important; }
+  .owl *, .owl { animation: none !important; }
+  .ai-body { scroll-behavior: auto; }
+}

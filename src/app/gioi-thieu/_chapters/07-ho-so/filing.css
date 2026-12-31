@@ -1,0 +1,69 @@
+/*
+ * /gioi-thieu · chương 07 "Nộp hồ sơ" — hồ sơ được khâu từng bước. Khung + sợi chỉ + token; từng phần có tệp riêng:
+ *   reception.css (vé tiếp nhận) · ways.css (chặng 1) · docs.css (chặng 2) · notes.css (chặng 3) · ticket.css (chặng 4, phiếu).
+ * Một khối duy nhất (.gt-fj). Dùng token của _styles/01-base.css và 20-system-base.css (vàng đồng, ngà, navy); ngoài ra khai báo ở đây:
+ *   --t-* (navy sâu, xanh nhấn, nét kẻ, easing) dùng chung cho cả năm phần, --seal (đỏ mực) cho nét gạch tên cũ.
+ * Điểm nhớ duy nhất: sợi chỉ vàng may liền các mũi khâu khi cuộn.
+ * Selector đều bắt đầu bằng ".gt .gt-fj" để thắng .gt button / .gt-eyebrow… bất kể thứ tự nhập CSS.
+ * globals.css ép border-radius:0 !important → hình tròn phải ghi lại bằng 50% !important.
+ */
+.gt .gt-fj {
+  --seal: #9b2c26; --node: 44px; --head: 0px;
+  --t-navy: #12203d; --t-blue: #2b5aa8; --t-blue-soft: rgba(43, 90, 168, .09); --t-line: rgba(18, 32, 61, .15);
+  --t-ease: cubic-bezier(.2, .8, .2, 1); --t-spring: cubic-bezier(.2, 1.35, .4, 1);
+  position: relative; display: grid; gap: var(--s7);
+}
+@media (min-width: 1000px) { .gt .gt-fj { max-width: min(720px, 54vw); } }
+@media (max-width: 560px) { .gt .gt-fj { --node: 36px; } }
+
+/* ---------- Sợi chỉ: nét đứt (chưa khâu) → vàng liền (đã khâu); kim dừng ở chỗ đang đọc ---------- */
+.gt .gt-fj__path { position: relative; display: grid; gap: clamp(var(--s7), 7vw, var(--s8)); }
+.gt .gt-fj__path::before, .gt .gt-fj__path::after { content: ""; position: absolute; left: calc(var(--node) / 2 - 1px); top: calc(var(--node) / 2); width: 2px; }
+.gt .gt-fj__path::before { bottom: calc(var(--node) / 2); background: repeating-linear-gradient(to bottom, var(--gold-line) 0 7px, transparent 7px 14px); }
+.gt .gt-fj__path::after {
+  height: max(0px, calc(var(--head) - var(--node) / 2)); max-height: calc(100% - var(--node));
+  background: linear-gradient(to bottom, var(--gold), var(--gold-ink)); box-shadow: 0 0 12px rgba(201, 161, 79, .55); transition: height .25s linear;
+}
+.gt .gt-fj__needle {
+  position: absolute; z-index: 2; left: calc(var(--node) / 2 - 5px); width: 10px; height: 10px;
+  top: clamp(calc(var(--node) / 2), var(--head), calc(100% - var(--node) / 2)); transform: translateY(-5px) rotate(45deg);
+  background: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft), 0 0 14px var(--gold); transition: top .25s linear;
+}
+
+/* ---------- Một chặng: nút số + khung nội dung ---------- */
+.gt .gt-fj__st { position: relative; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); gap: var(--s4) clamp(var(--s3), 3vw, var(--s6)); align-items: start; }
+.gt .gt-fj__node {
+  position: relative; z-index: 1; box-sizing: border-box; display: grid; place-items: center; width: var(--node); height: var(--node);
+  border: 1.5px solid var(--gold-line); border-radius: 50% !important; background: #fbf9f3;
+  /* Playfair mặc định dùng chữ số kiểu cũ (3, 4 rơi xuống dưới đường cơ sở) và có ascent lớn → dùng chữ số lining và nhích nhẹ lên để số nằm đúng tâm */
+  font: 400 1.35rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; padding-bottom: .12em; color: var(--dim2);
+  transition: background .4s, color .4s, border-color .4s, transform .5s var(--ease);
+}
+/* vòng khâu: nét đứt bao quanh, hiện ra khi kim chỉ đi qua chặng (sợi chỉ xuyên qua khe giữa hai vòng như xuyên qua khuy áo) */
+.gt .gt-fj__node::before {
+  content: ""; position: absolute; inset: -6px; border: 1.5px dashed var(--gold); border-radius: 50% !important; opacity: 0; transform: scale(.82);
+  transition: opacity .4s, transform .6s var(--ease);
+}
+.gt .gt-fj__node[data-reached="true"] { background: var(--hi); border-color: var(--hi); color: var(--gold-2); transform: scale(1.04); animation: gtFjPing 1s var(--ease); }
+.gt .gt-fj__node[data-reached="true"]::before { opacity: 1; transform: scale(1); }
+@keyframes gtFjPing { from { box-shadow: 0 0 0 0 rgba(201, 161, 79, .7); } to { box-shadow: 0 0 0 18px rgba(201, 161, 79, 0); } }
+
+/* Các khối chặng nổi thẳng trên cảnh nền: không còn khung kính chung, mỗi phần tự có bề mặt giấy của riêng nó */
+.gt .gt-fj__body { display: grid; gap: var(--s5); min-width: 0; }
+/* Tiêu đề chặng: chữ serif lớn, gạch vàng ngắn bên dưới */
+.gt .gt-fj__hd { display: grid; gap: var(--s2); }
+.gt .gt-fj__hd h3 { position: relative; padding-bottom: var(--s3); font: 400 clamp(1.75rem, 3.1vw, 2.4rem)/1.1 var(--serif); font-variant-numeric: lining-nums; letter-spacing: -.012em; color: var(--hi); }
+.gt .gt-fj__hd h3::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 2px; background: var(--gold); }
+.gt .gt-fj__hd p { font: 400 1rem/1.55 var(--sans); color: var(--dim); }
+.gt .gt-fj__hint { font: 400 .9375rem/1.6 var(--sans); color: var(--dim); }
+.gt .gt-fj__hint a { color: var(--hi); border-bottom: 1px solid var(--gold-line); }
+
+/* ---------- Giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gt .gt-fj *, .gt .gt-fj *::before, .gt .gt-fj *::after { transition: none !important; animation: none !important; }
+  .gt .gt-fj__path::after, .gt .gt-fj__needle { transition: none; }
+}
+
+/* Câu nhắc về hồ sơ 3D: chỉ hiện khi cảnh 3D đang thấy được ở bên phải (màn hình rộng, có WebGL) */
+.gt .gt-fj__fx { display: none; }
+@media (min-width: 1000px) { .gt[data-mode="webgl"] .gt-fj__fx { display: inline; } }

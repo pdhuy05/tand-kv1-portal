@@ -1,0 +1,63 @@
+/*
+ * Chương 07 · chặng 1 — chọn hình thức nộp (WayPicker.tsx): các tấm mở rộng khi chạm.
+ * Tấm đang chọn: nền navy + lưới bản vẽ mờ, hình nét vàng được VẼ LẠI mỗi lần chọn, mô tả đầy đủ hiện ra, chấm "hồ sơ đi" chạy hai lượt.
+ * Tấm khác: nền giấy, hình nét navy, tên xoay dọc. Cột đổi độ rộng bằng transition grid-template-columns (--cols đặt từ React).
+ * Điện thoại (<640px): hàng dọc, mô tả bung xuống bằng max-height. Token --t-* khai báo ở filing.css.
+ */
+.gt .gt-wp { display: grid; grid-template-columns: var(--cols); gap: 8px; transition: grid-template-columns .65s var(--t-ease); }
+.gt .gt-wp__p {
+  position: relative; display: block; min-width: 0; height: 340px; padding: 0; overflow: hidden; text-align: left; cursor: pointer; color: var(--hi);
+  border: 1px solid var(--t-line); background: linear-gradient(180deg, #fffefa, #f6f1e4); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background .5s, border-color .4s, color .4s, box-shadow .5s;
+}
+.gt .gt-wp__p::before { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .5s;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 22px); }
+.gt .gt-wp__p:hover:not([data-on="true"]) { border-color: rgba(43, 90, 168, .45); box-shadow: 0 14px 26px -20px rgba(18, 32, 61, .6); }
+.gt .gt-wp__p:focus-visible { outline: 2px solid var(--t-blue); outline-offset: 2px; }
+.gt .gt-wp__p[data-on="true"] { color: #fff; border-color: var(--t-navy); background: linear-gradient(165deg, #172a52, var(--t-navy) 70%); box-shadow: 0 28px 40px -28px rgba(18, 32, 61, .75); }
+.gt .gt-wp__p[data-on="true"]::before { opacity: 1; }
+
+.gt .gt-wp__no { position: absolute; top: 16px; left: 16px; font: 600 12px/1 var(--mono); letter-spacing: .1em; color: var(--dim2); transition: color .4s; }
+.gt .gt-wp__p[data-on="true"] .gt-wp__no { color: var(--gold-2); }
+
+/* hình minh họa nét mảnh */
+.gt .gt-wp__art { position: absolute; top: 40px; left: 12px; width: 84px; height: 84px; fill: none; stroke: var(--t-navy); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: stroke .4s, scale .6s var(--t-spring); transform-origin: top left; }
+.gt .gt-wp__art .dr { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gt .gt-wp__p[data-on="true"] .gt-wp__art { stroke: var(--gold-2); scale: 1.18; }
+.gt .gt-wp__p[data-on="true"] .dr { animation: gtWpDraw 1.1s var(--t-ease) calc(var(--k) * 130ms + .15s) both; }
+@keyframes gtWpDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* tên xoay dọc khi thu hẹp */
+.gt .gt-wp__v { position: absolute; left: 18px; bottom: 18px; writing-mode: vertical-rl; rotate: 180deg; font: 400 1.35rem/1 var(--serif); letter-spacing: .01em; white-space: nowrap; opacity: 1; transition: opacity .3s .15s, translate .5s var(--t-ease); }
+.gt .gt-wp__p[data-on="true"] .gt-wp__v { opacity: 0; translate: 0 -10px; transition-delay: 0s; }
+
+/* nội dung của tấm đang chọn (rộng cố định để không xuống dòng lại khi tấm đang co giãn) */
+.gt .gt-wp__sel { position: absolute; left: 18px; bottom: 18px; width: min(236px, calc(100% - 36px)); min-width: 200px; display: grid; gap: 10px; opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .35s, translate .5s var(--t-ease); }
+.gt .gt-wp__p[data-on="true"] .gt-wp__sel { opacity: 1; translate: 0 0; transition: opacity .6s var(--t-ease) .22s, translate .7s var(--t-ease) .22s; }
+.gt .gt-wp__sel strong { font: 400 clamp(1.6rem, 2.6vw, 2.05rem)/1.1 var(--serif); letter-spacing: -.01em; }
+.gt .gt-wp__tx { font: 400 .9375rem/1.55 var(--sans); color: rgba(255, 255, 255, .86); overflow-wrap: anywhere; }
+/* đường "hồ sơ đi": nét đứt vàng, chấm chạy hai lượt rồi dừng, đầu mút là mũi tên */
+.gt .gt-wp__route { position: relative; display: block; height: 14px; margin-top: 4px; }
+.gt .gt-wp__route i { position: absolute; left: 0; right: 10px; top: 6px; height: 2px; background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 12px); }
+.gt .gt-wp__route::after { content: ""; position: absolute; right: 0; top: 2px; width: 9px; height: 9px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); rotate: 45deg; }
+.gt .gt-wp__route b { position: absolute; left: 0; top: 2px; width: 10px; height: 10px; border-radius: 50% !important; background: var(--gold-2); box-shadow: 0 0 0 4px rgba(227, 194, 122, .25); }
+.gt .gt-wp__p[data-on="true"] .gt-wp__route b { animation: gtWpGo 2.2s var(--t-ease) .9s 2 both; }
+@keyframes gtWpGo { from { translate: 0 0; } to { translate: calc(var(--rw, 200px) - 12px) 0; } }
+.gt .gt-wp__sel { --rw: 200px; }
+
+@media (max-width: 639px) {
+  .gt .gt-wp { grid-template-columns: 1fr; }
+  .gt .gt-wp__p { height: auto; min-height: 76px; padding: 14px 16px 14px 104px; display: grid; align-content: center; }
+  .gt .gt-wp__no { top: 12px; left: auto; right: 14px; }
+  .gt .gt-wp__art { top: 50%; left: 12px; width: 72px; height: 72px; translate: 0 -50%; scale: 1; }
+  .gt .gt-wp__p[data-on="true"] .gt-wp__art { scale: 1; }
+  .gt .gt-wp__v { display: none; }
+  .gt .gt-wp__sel { position: static; width: auto; min-width: 0; opacity: 1; translate: 0 0; pointer-events: auto; }
+  .gt .gt-wp__sel strong { font-size: 1.35rem; }
+  .gt .gt-wp__tx { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--t-ease), opacity .4s; }
+  .gt .gt-wp__p[data-on="true"] .gt-wp__tx { max-height: 12em; opacity: 1; }
+  .gt .gt-wp__route { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt .gt-wp, .gt .gt-wp * { transition: none !important; animation: none !important; }
+}

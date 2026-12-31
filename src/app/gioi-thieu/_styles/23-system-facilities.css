@@ -1,0 +1,45 @@
+/* ── Chương Cơ sở: mỗi cơ sở là MỘT thẻ kính (cùng ngôn ngữ với thẻ "nơi tiếp nhận" ở chương cuối), ba cơ sở dùng chung một khuôn ── */
+.gt .gt-fb__card {
+  position: relative; display: grid; gap: var(--s4); width: 100%; box-sizing: border-box; padding: var(--s6);
+  border: 1px solid var(--hair); border-top: 3px solid var(--gold);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(250, 248, 243, .88)); box-shadow: var(--sh-card);
+  backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+/* các khối con của thẻ xếp thành MỘT cột; vô hiệu hóa quy tắc đặt cột/hàng riêng của biến thể cũ trong 07-facilities.css */
+.gt .gt-fb[data-v] .gt-fb__card > * { grid-column: auto; grid-row: auto; align-self: auto; justify-self: stretch; max-width: none; margin: 0; min-height: 0; }
+.gt .gt-fb__card dd, .gt .gt-fb__card dt, .gt .gt-fb__card dl { margin: 0; }
+/* đầu thẻ: số thứ tự (chữ số lining, cùng đường cơ sở với nhãn) | vạch vàng | nhãn cơ sở; địa chỉ nằm hàng dưới */
+.gt .gt-fb__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2) var(--s4); }
+.gt .gt-fb__no { display: inline-flex; align-items: baseline; gap: 2px; font: 400 clamp(2.4rem, 4vw, 3.1rem)/1 var(--serif); font-variant-numeric: lining-nums; letter-spacing: -.02em; color: var(--hi); }
+.gt .gt-fb__no small { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--dim2); }
+.gt .gt-fb__tag { padding-left: var(--s4); border-left: 1px solid var(--gold-line); font: 500 12px/1.6 var(--mono); letter-spacing: .12em; color: var(--dim); }
+.gt .gt-fb__addr { grid-column: 1 / -1; max-width: none; margin: var(--s2) 0 0; font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.22; letter-spacing: -.01em; text-wrap: balance; color: var(--hi); }
+/* Bốn dòng thông tin cùng một khuôn: nhãn nhỏ phía trên, nội dung bên dưới, ngăn bằng nét đứt */
+.gt .gt-fb__dl { max-width: none; gap: 0; padding-top: var(--s2); }
+.gt .gt-fb__dl > div { padding: var(--s3) 0; border-top: 1px dashed var(--line2); }
+.gt .gt-fb__tel { font: 500 1.1rem/1.5 var(--mono); letter-spacing: .02em; color: var(--hi); }
+.gt .gt-fb__tel a { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--gold-line); color: var(--hi); }
+.gt .gt-fb__tel em { font: 400 1rem/1.55 var(--sans); font-style: normal; letter-spacing: 0; color: var(--ink); }
+.gt .gt-fb__tel i { font-style: normal; color: var(--dim2); }
+.gt .gt-fb__tel a + i, .gt .gt-fb__tel i + a { margin-inline: 2px; }
+/* địa chỉ, phường: chỉ xuống dòng giữa các đoạn, không ngắt giữa "TP. Hồ Chí Minh" */
+@media (min-width: 480px) { .gt .gt-nb { white-space: nowrap; } }
+.gt .gt-fb__dl dt { font: 500 12px/1 var(--mono); letter-spacing: .12em; color: var(--dim2); }
+.gt .gt-fb__dl dd { margin-top: 6px; font: 400 1rem/1.55 var(--sans); }
+.gt .gt-fb__act { padding-top: var(--s2); }
+.gt .gt-fb .gt-act { min-height: 48px; border-color: var(--hi); background: var(--hi); color: var(--on-hi); font-weight: 600; box-shadow: 0 12px 22px -14px rgba(13, 18, 32, .7); }
+.gt .gt-fb .gt-act svg { color: var(--gold-2); }
+.gt .gt-fb .gt-act:hover { transform: translateY(-2px); background: #1b2540; border-color: #1b2540; }
+@media (max-width: 999px) { .gt .gt-fb__card { padding: var(--s5) var(--s4); } }
+
+@media (min-width: 1000px) {
+  .gt .gt-fb, .gt .gt-fb[data-v="c"] { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto; align-content: center; column-gap: var(--s5); row-gap: 0; min-height: calc(100svh - 120px); padding-top: 0; }
+  .gt .gt-fb > .gt-fb__card { grid-column: 1 / span 6; grid-row: 1; align-self: center; justify-self: start; max-width: 540px; }
+  .gt .gt-fb > .gt-fb__map { grid-column: 8 / -1; grid-row: 1; align-self: end; justify-self: end; width: min(420px, 100%); }
+  .gt .gt-fb[data-v="b"] > .gt-fb__card { grid-column: 7 / -1; justify-self: end; }
+  .gt .gt-fb[data-v="b"] > .gt-fb__map { grid-column: 1 / span 5; justify-self: start; }
+  .gt .gt-fb[data-v="c"] > .gt-fb__card { grid-column: 1 / span 6; }
+  .gt .gt-fb[data-v="c"] > .gt-fb__map { grid-column: 8 / -1; width: min(420px, 100%); }
+  .gt .gt-fb:not([data-on="true"]) { opacity: .6; }
+}
+

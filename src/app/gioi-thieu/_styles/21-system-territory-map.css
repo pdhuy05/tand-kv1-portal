@@ -1,0 +1,73 @@
+/* ---------- SƠ ĐỒ ĐỊA BÀN: bản đồ ô lục giác (không vẽ ranh giới thật) ---------- */
+.gt-terr__side { padding: var(--s5) clamp(var(--s4), 2vw, var(--s5)) var(--s4); }
+.gt-terr__ttl { color: var(--hi); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.gt-terr__ttl em { font: 500 var(--fs-cap)/1 var(--mono); letter-spacing: .1em; font-style: normal; color: var(--gold-ink); }
+.gt-tmap { display: block; width: 100%; height: auto; margin: 0 0 var(--s3); overflow: visible; }
+.gt-tmap__bg { fill: #faf8f3; stroke: var(--line2); }
+.gt-tmap__dots circle { fill: rgba(35, 48, 79, .13); }
+.gt-tmap__vig { pointer-events: none; }
+
+/* Sàn isometric: vòng elip đồng tâm + bóng đổ dưới khối */
+.gt-tmap__floor ellipse { fill: none; stroke: var(--gold); stroke-width: 1; stroke-dasharray: 1 7; stroke-linecap: round; opacity: .5; }
+.gt-tmap__floor ellipse:nth-child(3) { opacity: .3; } .gt-tmap__floor ellipse.sh { stroke: none; opacity: 1; }
+
+/* Khối tổ ong: lăng trụ có 3 mặt bên đổ bóng; ô của quận đang đọc dâng lên (mặt trên đi lên, phần cột nối dài theo) và đổi sang màu đậm */
+.gt-tmap__blob { animation: gtTmBob 7s ease-in-out infinite; }
+@keyframes gtTmBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.gt-tmap__hex { cursor: pointer; }
+.gt-tmap__hex .f { stroke: rgba(13, 18, 32, .18); stroke-width: .6; stroke-linejoin: round; }
+.gt-tmap__hex .f0 { fill: color-mix(in srgb, var(--side) 86%, #000); }
+.gt-tmap__hex .f1 { fill: color-mix(in srgb, var(--side) 76%, #000); }
+.gt-tmap__hex .f2 { fill: color-mix(in srgb, var(--side) 62%, #000); }
+.gt-tmap__hex .base { opacity: .86; transition: opacity .4s; }
+.gt-tmap__hex[data-on="true"] .base { opacity: 1; }
+.gt-tmap__hex .lift { transition: transform .55s var(--ease), filter .4s; }
+.gt-tmap__hex .ext { opacity: .86; transition: opacity .4s; } .gt-tmap__hex[data-on="true"] .ext { opacity: 1; }
+.gt-tmap__hex .top { fill: var(--tint); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.gt-tmap__hex .fill { opacity: 0; stroke: #fff; stroke-width: 2; stroke-linejoin: round; transition: opacity .45s; }
+.gt-tmap__hex .inner { fill: none; stroke: var(--edge); stroke-width: 1; stroke-dasharray: 2 3; transition: stroke .4s; }
+.gt-tmap__hex text { font: 600 10.5px/1 var(--sans); fill: var(--navy); text-anchor: middle; pointer-events: none; transition: fill .3s; }
+.gt-tmap__hex:hover .lift { transform: translateY(-4px); }
+.gt-tmap__hex[data-on="true"] .lift { transform: translateY(-15px); filter: drop-shadow(0 8px 6px rgba(35, 48, 79, .22)); }
+.gt-tmap__hex[data-on="true"] .fill { opacity: 1; }
+.gt-tmap__hex[data-on="true"] .inner { stroke: rgba(255, 255, 255, .55); }
+.gt-tmap__hex[data-on="true"] text { fill: #fff; }
+
+/* Nhãn quận: thẻ trắng + vạch màu, dòng dưới là tòa án sau hợp nhất; nối bằng đường mảnh về ô có tòa */
+.gt-tmap__leads .lead { stroke: var(--side); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: .5; transition: opacity .3s; }
+.gt-tmap__leads .lead[data-on="true"] { opacity: 1; stroke-dasharray: none; stroke-width: 1.6; }
+.gt-tmap__tag rect { fill: #fff; stroke: var(--hair); filter: drop-shadow(0 4px 6px rgba(35, 48, 79, .14)); }
+.gt-tmap__tag rect.mark { fill: var(--side); stroke: none; filter: none; }
+.gt-tmap__tag text { font: 600 12px/1 var(--mono); fill: var(--hi); letter-spacing: .06em; }
+.gt-tmap__tag text.n { font-weight: 500; fill: var(--dim2); text-anchor: end; letter-spacing: 0; }
+.gt-tmap__tag { cursor: pointer; }
+.gt-tmap__tag rect:not(.mark) { transition: stroke .25s; } .gt-tmap__tag:hover rect:not(.mark), .gt-tmap__tag[data-on="true"] rect:not(.mark) { stroke: var(--gold); }
+.gt-tmap__tag text.c { font: 600 10px/1 var(--mono); letter-spacing: .14em; fill: var(--dim2); }
+.gt-tmap__tag[data-main="true"] text.c { fill: var(--gold-ink); }
+
+/* Cột mốc tòa án: đĩa tròn trên cọc đứng trên ô phường; Trụ sở chính là vàng, to hơn và có vòng sóng; hai cơ sở là navy */
+.gt-tmap__pin { pointer-events: none; }
+.gt-tmap__pin .lift { transition: transform .55s var(--ease); }
+.gt-tmap__pin[data-on="true"] .lift { transform: translateY(-15px); }
+.gt-tmap__pin .sh { fill: rgba(13, 18, 32, .28); }
+.gt-tmap__pin .stem { stroke: var(--hi); stroke-width: 1.6; stroke-linecap: round; }
+.gt-tmap__pin .pin { fill: var(--navy); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 6px 6px rgba(13, 18, 32, .35)); }
+.gt-tmap__pin .pin-in { fill: none; stroke: rgba(227, 194, 122, .55); stroke-width: 1; }
+.gt-tmap__pin path { stroke: var(--gold-2, #e3c27a); }
+.gt-tmap__pin[data-main="true"] .stem { stroke: var(--gold-ink); }
+.gt-tmap__pin[data-main="true"] .pin { fill: var(--gold); filter: drop-shadow(0 8px 8px rgba(138, 101, 18, .5)); }
+.gt-tmap__pin[data-main="true"] .pin-in { stroke: rgba(255, 255, 255, .55); }
+.gt-tmap__pin[data-main="true"] path { stroke: #fff; }
+.gt-tmap__pin circle.r { fill: none; stroke: var(--gold); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: gtPing 3.2s var(--ease) infinite; }
+.gt-tmap__pin circle.r2 { animation-delay: 1.6s; }
+@keyframes gtPing { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+.gt-terr__legend button { color: var(--dim); } .gt-terr__legend button:hover { color: var(--hi); }
+.gt-terr__legend button[data-on="true"] { color: var(--hi); box-shadow: inset 3px 0 0 var(--gold); background: linear-gradient(90deg, var(--gold-soft), transparent 75%); }
+.gt-terr__cap { color: var(--dim); } .gt-terr__cap .gt-svg { color: var(--gold-ink); }
+.gt-terr__ribbon dt { background: linear-gradient(180deg, var(--hi) 30%, var(--gold-ink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (min-width: 1000px) {
+  .gt-terr__side { top: 96px !important; }
+  .gt-terr__legend button { padding: 10px 0; }
+}
+@media (max-width: 999px) { .gt-tmap, .gt-terr__side .gt-terr__ttl { display: none; } .gt-terr__side { background: rgba(255, 255, 255, .96) !important; } }
+
