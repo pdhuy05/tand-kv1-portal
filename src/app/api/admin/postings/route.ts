@@ -1,114 +1,93 @@
+import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/db";
 import { authorize } from "@/lib/auth";
 import { removeUnusedUploads } from "@/lib/uploadCleanup";
-import Section from "@/models/Section";
 import Posting from "@/models/Posting";
-import Layout from "@/models/Layout";
-import { slugify } from "@/lib/slug";
+import { cleanHref } from "@/lib/ticker";
 
 export const dynamic = "force-dynamic";
 
-type SectionDoc = {
-  _id: unknown;
-  key: string;
-  label: string;
-  description: string;
-  kind: string;
-  order: number;
-  active: boolean;
-};
-
-// GET: danh sách danh mục kèm số bài niêm yết đang có (để cảnh báo trước khi xóa)
-export async function GET(req: Request) {
+// GET /api/admin/postings?section=niem-yet — toàn bộ bài (kể cả đang ẩn/hết hạn) để quản trị
+export async function GET(req: NextRequest) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
   await connectDB();
-
-  const [sections, counts] = await Promise.all([
-    Section.find().sort({ order: 1, label: 1 }).lean<SectionDoc[]>(),
-    Posting.aggregate([{ $group: { _id: "$sectionKey", n: { $sum: 1 } } }]),
-  ]);
-  const countMap = Object.fromEntries(counts.map((c: { _id: string; n: number }) => [c._id, c.n]));
-
-  return Response.json({
-    items: sections.map((s) => ({ ...s, postingCount: countMap[s.key] || 0 })),
-  });
+  const sectionKey = (req.nextUrl.searchParams.get("section") || "").trim().toLowerCase();
+  const filter = sectionKey ? { sectionKey } : {};
+  const items = await Posting.find(filter).sort({ pinned: -1, publishedAt: -1 }).lean();
+  return Response.json({ items });
 }
 
-// POST: tạo danh mục nội dung mới. Body: { label, key?, description? }
+// POST: tạo bài niêm yết mới. Body: { sectionKey, title, content?, fileUrl?, fileType?, publishedAt?, expiresAt?, pinned? }
 export async function POST(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
   await connectDB();
 
   const body = await req.json().catch(() => null);
-  const label = String(body?.label || "").trim();
-  if (!label) return Response.json({ error: "Cần nhập tên danh mục." }, { status: 400 });
+  const sectionKey = String(body?.sectionKey || "").trim().toLowerCase();
+  const title = String(body?.title || "").trim();
+  if (!sectionKey || !title) return Response.json({ error: "Cần chọn danh mục và nhập tiêu đề." }, { status: 400 });
 
-  const key = slugify(String(body?.key || label));
-  if (!key) return Response.json({ error: "Không tạo được mã danh mục từ tên đã nhập." }, { status: 400 });
+  const link = cleanHref(body?.fileUrl); // chỉ nhận đường dẫn trong trang hoặc http(s): chặn javascript:, data:…
+  if (!link.ok) return Response.json({ error: link.error }, { status: 400 });
 
-  const exists = await Section.findOne({ key });
-  if (exists) return Response.json({ error: `Mã danh mục "${key}" đã tồn tại.` }, { status: 409 });
-
-  const last = await Section.findOne().sort({ order: -1 }).select("order").lean<{ order: number }>();
-  const item = await Section.create({
-    key,
-    label,
-    description: String(body?.description || "").trim(),
-    order: (last?.order ?? -1) + 1,
+  const item = await Posting.create({
+    sectionKey,
+    title,
+    content: String(body?.content || "").trim(),
+    fileUrl: link.value,
+    fileType: ["pdf", "image", "doc"].includes(body?.fileType) ? body.fileType : "",
+    publishedAt: body?.publishedAt ? new Date(body.publishedAt) : new Date(),
+    expiresAt: body?.expiresAt ? new Date(body.expiresAt) : null,
+    pinned: !!body?.pinned,
     active: true,
   });
 
   return Response.json({ item }, { status: 201 });
 }
 
-// PATCH: sửa nhãn/mô tả/bật-tắt/thứ tự. Body: { id, ...changes }
+// PATCH: sửa 1 bài. Body: { id, ...changes }
 export async function PATCH(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
   await connectDB();
 
   const body = await req.json().catch(() => null);
-  if (!body?.id) return Response.json({ error: "Thiếu id danh mục." }, { status: 400 });
+  if (!body?.id) return Response.json({ error: "Thiếu id bài niêm yết." }, { status: 400 });
 
   const update: Record<string, unknown> = {};
-  if (typeof body.label === "string" && body.label.trim()) update.label = body.label.trim();
-  if (typeof body.description === "string") update.description = body.description.trim();
+  if (typeof body.title === "string" && body.title.trim()) update.title = body.title.trim();
+  if (typeof body.content === "string") update.content = body.content.trim();
+  if (typeof body.fileUrl === "string") {
+    const link = cleanHref(body.fileUrl);
+    if (!link.ok) return Response.json({ error: link.error }, { status: 400 });
+    update.fileUrl = link.value;
+  }
+  if (typeof body.fileType === "string") update.fileType = ["pdf", "image", "doc"].includes(body.fileType) ? body.fileType : "";
+  if (typeof body.pinned === "boolean") update.pinned = body.pinned;
   if (typeof body.active === "boolean") update.active = body.active;
-  if (typeof body.order === "number") update.order = body.order;
+  if (body.publishedAt) update.publishedAt = new Date(body.publishedAt);
+  if ("expiresAt" in body) update.expiresAt = body.expiresAt ? new Date(body.expiresAt) : null;
 
-  const item = await Section.findByIdAndUpdate(body.id, update, { new: true });
-  if (!item) return Response.json({ error: "Không tìm thấy danh mục." }, { status: 404 });
+  const before = await Posting.findById(body.id).lean();
+  const item = await Posting.findByIdAndUpdate(body.id, update, { new: true });
+  if (!item) return Response.json({ error: "Không tìm thấy bài niêm yết." }, { status: 404 });
+  await removeUnusedUploads(before); 
   return Response.json({ item });
 }
 
-// DELETE: xóa danh mục. Body: { id, cascade? }
-// - Danh mục chưa có bài: xóa luôn.
-// - Danh mục còn bài: chỉ xóa khi gửi cascade: true (xóa cả các bài đăng và layout của danh mục đó).
+// DELETE: Body: { id }
 export async function DELETE(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
   await connectDB();
 
   const body = await req.json().catch(() => null);
-  if (!body?.id) return Response.json({ error: "Thiếu id danh mục." }, { status: 400 });
+  if (!body?.id) return Response.json({ error: "Thiếu id bài niêm yết." }, { status: 400 });
 
-  const section = await Section.findById(body.id);
-  if (!section) return Response.json({ error: "Không tìm thấy danh mục." }, { status: 404 });
-
-  const used = await Posting.countDocuments({ sectionKey: section.key });
-  if (used > 0 && !body.cascade) {
-    return Response.json(
-      { error: `Danh mục "${section.label}" còn ${used} bài đăng. Cần xác nhận xóa cả các bài này.` },
-      { status: 409 },
-    );
-  }
-
-  const removed = await Posting.find({ sectionKey: section.key }).lean();
-  if (used > 0) await Posting.deleteMany({ sectionKey: section.key });
-  await Layout.deleteOne({ sectionKey: section.key });
-  await section.deleteOne();
-  await removeUnusedUploads(removed);
-  return Response.json({ ok: true, deletedPostings: used });
+  const item = await Posting.findByIdAndDelete(body.id);
+  if (!item) return Response.json({ error: "Không tìm thấy bài niêm yết." }, { status: 404 });
+  await removeUnusedUploads(item);
+  return Response.json({ ok: true });
 }

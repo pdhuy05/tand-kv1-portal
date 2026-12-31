@@ -1,93 +1,79 @@
-import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/db";
 import { authorize } from "@/lib/auth";
 import { removeUnusedUploads } from "@/lib/uploadCleanup";
-import Posting from "@/models/Posting";
-import { cleanHref } from "@/lib/ticker";
+import BulletinScreen from "@/models/BulletinScreen";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/admin/postings?section=niem-yet — toàn bộ bài (kể cả đang ẩn/hết hạn) để quản trị
-export async function GET(req: NextRequest) {
+type Obj = Record<string, unknown>;
+const fail = (error: string, status = 400) => Response.json({ error }, { status });
+const clamp = (n: unknown, lo: number, hi: number, def: number) => Math.min(hi, Math.max(lo, Math.round(Number(n)) || def));
+const text = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+
+// GET: danh sách màn hình TV + giờ máy chủ (để tính TV nào đang mở)
+export async function GET(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
   await connectDB();
-  const sectionKey = (req.nextUrl.searchParams.get("section") || "").trim().toLowerCase();
-  const filter = sectionKey ? { sectionKey } : {};
-  const items = await Posting.find(filter).sort({ pinned: -1, publishedAt: -1 }).lean();
-  return Response.json({ items });
+  const items = await BulletinScreen.find().sort({ createdAt: 1 }).lean();
+  return Response.json({ items, serverNow: Date.now() }, { headers: { "Cache-Control": "no-store" } });
 }
 
-// POST: tạo bài niêm yết mới. Body: { sectionKey, title, content?, fileUrl?, fileType?, publishedAt?, expiresAt?, pinned? }
+// POST { name }: tạo màn hình mới, mã thiết bị sinh từ tên (dùng cho /ban-tin?tv=...)
 export async function POST(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
-  await connectDB();
-
   const body = await req.json().catch(() => null);
-  const sectionKey = String(body?.sectionKey || "").trim().toLowerCase();
-  const title = String(body?.title || "").trim();
-  if (!sectionKey || !title) return Response.json({ error: "Cần chọn danh mục và nhập tiêu đề." }, { status: 400 });
-
-  const link = cleanHref(body?.fileUrl); // chỉ nhận đường dẫn trong trang hoặc http(s): chặn javascript:, data:…
-  if (!link.ok) return Response.json({ error: link.error }, { status: 400 });
-
-  const item = await Posting.create({
-    sectionKey,
-    title,
-    content: String(body?.content || "").trim(),
-    fileUrl: link.value,
-    fileType: ["pdf", "image", "doc"].includes(body?.fileType) ? body.fileType : "",
-    publishedAt: body?.publishedAt ? new Date(body.publishedAt) : new Date(),
-    expiresAt: body?.expiresAt ? new Date(body.expiresAt) : null,
-    pinned: !!body?.pinned,
-    active: true,
-  });
-
+  const name = text(body?.name, 60);
+  if (!name) return fail("Hãy nhập tên màn hình.");
+  await connectDB();
+  const slug = name.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+  const base = slug.length >= 3 ? slug : `tv-${slug || Date.now().toString(36)}`;
+  let deviceId = base;
+  for (let i = 2; await BulletinScreen.exists({ deviceId }); i++) deviceId = `${base}-${i}`;
+  const item = await BulletinScreen.create({ deviceId, name });
   return Response.json({ item }, { status: 201 });
 }
 
-// PATCH: sửa 1 bài. Body: { id, ...changes }
+// PATCH { id, identify? | name?, mode?, tabs?, slideMode?, slideFit?, slides? }: chỉ sửa trường được gửi lên
 export async function PATCH(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
+  const body = await req.json().catch(() => null);
+  if (!/^[0-9a-f]{24}$/i.test(String(body?.id || ""))) return fail("Thiếu hoặc sai id màn hình.");
   await connectDB();
 
-  const body = await req.json().catch(() => null);
-  if (!body?.id) return Response.json({ error: "Thiếu id bài niêm yết." }, { status: 400 });
-
-  const update: Record<string, unknown> = {};
-  if (typeof body.title === "string" && body.title.trim()) update.title = body.title.trim();
-  if (typeof body.content === "string") update.content = body.content.trim();
-  if (typeof body.fileUrl === "string") {
-    const link = cleanHref(body.fileUrl);
-    if (!link.ok) return Response.json({ error: link.error }, { status: 400 });
-    update.fileUrl = link.value;
+  const set: Obj = {};
+  if (body.identify) set.identifyAt = new Date();
+  if (typeof body.name === "string") set.name = text(body.name, 60);
+  if (body.mode === "manual" || body.mode === "auto") set.mode = body.mode;
+  if (Array.isArray(body.tabs)) {
+    set.tabs = (body.tabs as Obj[]).filter((t) => t?.categoryKey).map((t) => ({ categoryKey: text(t.categoryKey, 40).toLowerCase(), seconds: clamp(t.seconds, 5, 3600, 30) }));
   }
-  if (typeof body.fileType === "string") update.fileType = ["pdf", "image", "doc"].includes(body.fileType) ? body.fileType : "";
-  if (typeof body.pinned === "boolean") update.pinned = body.pinned;
-  if (typeof body.active === "boolean") update.active = body.active;
-  if (body.publishedAt) update.publishedAt = new Date(body.publishedAt);
-  if ("expiresAt" in body) update.expiresAt = body.expiresAt ? new Date(body.expiresAt) : null;
+  if (["off", "mix", "only"].includes(body.slideMode)) set.slideMode = body.slideMode;
+  if (body.slideFit === "contain" || body.slideFit === "cover") set.slideFit = body.slideFit;
+  if (Array.isArray(body.slides)) {
+    set.slides = (body.slides as Obj[])
+      .filter((x) => /^\/(uploads|api\/media)/.test(String(x?.url || "")))
+      .map((x) => ({ url: text(x.url, 300), name: text(x.name, 200), type: x.type === "video" ? "video" : "image", seconds: clamp(x.seconds, 3, 3600, 10), active: x.active !== false }));
+  }
 
-  const before = await Posting.findById(body.id).lean();
-  const item = await Posting.findByIdAndUpdate(body.id, update, { new: true });
-  if (!item) return Response.json({ error: "Không tìm thấy bài niêm yết." }, { status: 404 });
-  await removeUnusedUploads(before); 
+  const before = await BulletinScreen.findById(body.id).lean();
+  const item = await BulletinScreen.findByIdAndUpdate(body.id, { $set: set }, { returnDocument: "after" });
+  if (!item) return fail("Không tìm thấy màn hình.", 404);
+  if (set.slides) await removeUnusedUploads(before);
   return Response.json({ item });
 }
 
-// DELETE: Body: { id }
+// DELETE { id }
 export async function DELETE(req: Request) {
   const who = await authorize(req);
   if (!who.ok) return who.res;
-  await connectDB();
-
   const body = await req.json().catch(() => null);
-  if (!body?.id) return Response.json({ error: "Thiếu id bài niêm yết." }, { status: 400 });
-
-  const item = await Posting.findByIdAndDelete(body.id);
-  if (!item) return Response.json({ error: "Không tìm thấy bài niêm yết." }, { status: 404 });
+  if (!/^[0-9a-f]{24}$/i.test(String(body?.id || ""))) return fail("Thiếu hoặc sai id màn hình.");
+  await connectDB();
+  const item = await BulletinScreen.findByIdAndDelete(body.id);
+  if (!item) return fail("Không tìm thấy màn hình.", 404);
   await removeUnusedUploads(item);
   return Response.json({ ok: true });
 }

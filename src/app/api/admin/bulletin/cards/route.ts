@@ -5,6 +5,7 @@ import { authorize } from "@/lib/auth";
 import { removeUnusedUploads } from "@/lib/uploadCleanup";
 import BulletinCategory from "@/models/BulletinCategory";
 import BulletinCard from "@/models/BulletinCard";
+import { isBoard } from "@/lib/boards";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,7 @@ export async function POST(req: Request) {
   const categoryKey = String(body?.categoryKey || "").trim().toLowerCase();
   const title = String(body?.title || "").trim();
   if (!categoryKey || !title) return Response.json({ error: "Cần chọn danh mục và nhập tiêu đề." }, { status: 400 });
+  if (isBoard(categoryKey)) return Response.json({ error: "Mục này là bảng thông tin, không nhận card. Hãy chọn menu khác." }, { status: 400 });
   if (!(await BulletinCategory.exists({ key: categoryKey }))) return Response.json({ error: "Danh mục không tồn tại." }, { status: 400 });
 
   const last = await BulletinCard.findOne({ categoryKey }).sort({ order: -1 }).select("order").lean<{ order: number }>();
@@ -146,6 +148,7 @@ export async function PATCH(req: Request) {
     let target = "";
     if (typeof body.categoryKey === "string" && body.categoryKey.trim()) {
       target = body.categoryKey.trim().toLowerCase();
+      if (isBoard(target!)) return Response.json({ error: "Mục này là bảng thông tin, không nhận card. Hãy chọn menu khác." }, { status: 400 });
       if (!(await BulletinCategory.exists({ key: target }))) return Response.json({ error: "Danh mục không tồn tại." }, { status: 400 });
       u.categoryKey = target;
     }
@@ -176,6 +179,7 @@ export async function PATCH(req: Request) {
   if ("expiresAt" in body) { const ex = cleanExpires(body.expiresAt); if (ex !== undefined) u.expiresAt = ex; }
   if (typeof body.categoryKey === "string" && body.categoryKey.trim()) {
     const k = body.categoryKey.trim().toLowerCase();
+    if (isBoard(k)) return Response.json({ error: "Mục này là bảng thông tin, không nhận card. Hãy chọn menu khác." }, { status: 400 });
     if (!(await BulletinCategory.exists({ key: k }))) return Response.json({ error: "Danh mục không tồn tại." }, { status: 400 });
     u.categoryKey = k;
   }

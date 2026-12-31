@@ -1,5 +1,6 @@
 "use client";
 
+import { isBoard } from "@/lib/boards";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -302,6 +303,9 @@ function CardsInner() {
 
   const uploading = pending.length > 0;
   const headers = useCallback((json = false) => ({ "x-admin-key": adminKey, ...(json ? { "Content-Type": "application/json" } : {}) }), [adminKey]);
+  // Hòa giải viên, Thông tin Tòa án, Biểu mẫu là "bảng thông tin": nội dung riêng, không nhận card
+  const cardCats = useMemo(() => cats.filter((c) => !isBoard(c.key)), [cats]);
+  const defaultCat = (k: string) => (k && !isBoard(k) ? k : cardCats[0]?.key || "");
   const catLabel = useCallback((k: string) => cats.find((c) => c.key === k)?.label || k, [cats]);
   const totalCards = useMemo(() => cats.reduce((s, c) => s + (c.cardCount || 0), 0), [cats]);
 
@@ -457,7 +461,7 @@ function CardsInner() {
 
   /* ---------- Form sửa / thêm (khung trượt bên phải) ---------- */
   const openForm = (f: Form) => { setForm(f); setFormInit(JSON.stringify(f)); };
-  const blank = (): Form => ({ id: null, categoryKey: filter || cats[0]?.key || "", title: "", caption: "", linkUrl: "", attachments: [], slideSeconds: "8", order: "", active: true, priority: "normal", expiresAt: "" });
+  const blank = (): Form => ({ id: null, categoryKey: defaultCat(filter), title: "", caption: "", linkUrl: "", attachments: [], slideSeconds: "8", order: "", active: true, priority: "normal", expiresAt: "" });
   const fromCard = (c: Card): Form => { const m = mediaOf(c); return { id: c._id, categoryKey: c.categoryKey, title: c.title, caption: m.length ? "" : c.caption || "", linkUrl: c.linkUrl || "", attachments: m, slideSeconds: String(c.slideSeconds || 8), order: String(c.order), active: c.active, priority: c.priority || "normal", expiresAt: c.expiresAt ? vnDate(c.expiresAt) : "" }; };
   const dirty = !!form && JSON.stringify(form) !== formInit;
 
@@ -544,7 +548,7 @@ function CardsInner() {
 
   const save = async (again = false) => {
     if (!form || saving || uploading) return;
-    if (!form.categoryKey) return toast.error("Hãy chọn danh mục.");
+    if (!form.categoryKey || isBoard(form.categoryKey)) return toast.error("Hãy chọn một menu nhận card.");
     if (!form.title.trim()) { titleRef.current?.focus(); return toast.error("Hãy nhập tiêu đề."); }
     setSaving(true);
     try {
@@ -637,7 +641,7 @@ function CardsInner() {
         <div>
           <nav aria-label="Menu bản tin" className="bt-nav">
             {(() => {
-              const all = [{ key: "", label: "Tất cả", n: totalCards }, ...cats.map((c) => ({ key: c.key, label: c.label, n: c.cardCount ?? 0 }))];
+              const all = [{ key: "", label: "Tất cả", n: totalCards }, ...cats.filter((c) => !isBoard(c.key) || (c.cardCount ?? 0) > 0).map((c) => ({ key: c.key, label: c.label, n: c.cardCount ?? 0 }))];
               // Menu chưa có card được gom vào "Mục trống" cho đỡ rối (mục đang chọn luôn hiện)
               const main = all.filter((m) => !m.key || m.n > 0 || m.key === filter);
               const empty = all.filter((m) => !main.includes(m));
@@ -764,6 +768,11 @@ function CardsInner() {
                       {!grouped && <span>{total} card</span>}
                     </h2>
                   )}
+                  {isBoard(g.k) && (
+                    <p role="alert" className="mb-2 border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                      Đây là bảng thông tin nên card ở đây <b>không hiện trên TV</b>. Hãy chuyển card sang menu khác hoặc xóa. <Link href="/admin/ban-tin/bang-thong-tin" className="font-semibold underline">Sửa nội dung bảng</Link>
+                    </p>
+                  )}
                   <ul hidden={grouped && folded.has(g.k)}>
                     {g.list.map(({ c, i }) => {
                       const files = mediaOf(c).length ? mediaBadge(c) || TYPE_LABEL[mediaOf(c)[0].type] : "Chưa có tệp";
@@ -856,7 +865,7 @@ function CardsInner() {
             <button type="button" className={bulkBtn} onClick={() => bulk("hide")}><Icon n="eyeOff" size={14} /> Ẩn</button>
             <select aria-label="Chuyển tới menu" className="h-8 border border-paper/50 bg-ink px-2 text-xs text-paper" value={bulkTarget} onChange={(e) => setBulkTarget(e.target.value)}>
               <option value="">Chuyển tới menu…</option>
-              {cats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+              {cardCats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
             <button type="button" className={bulkBtn} disabled={!bulkTarget} onClick={() => bulk("move")}>Chuyển</button>
             <button type="button" className={`${bulkBtn} !border-accent !text-[#ff6b6b] hover:!bg-accent hover:!text-white`} onClick={() => bulk("delete")}><Icon n="trash" size={14} /> Xóa</button>
@@ -915,7 +924,8 @@ function CardsInner() {
                       <div>
                         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)]" htmlFor="cd-cat">Danh mục</label>
                         <select id="cd-cat" className={`${input} mt-1 h-10`} value={form.categoryKey} onChange={(e) => setForm({ ...form, categoryKey: e.target.value })}>
-                          {cats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+                          {isBoard(form.categoryKey) && <option value={form.categoryKey} disabled>{catLabel(form.categoryKey)} (bảng thông tin, hãy chọn menu khác)</option>}
+                          {cardCats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
                         </select>
                       </div>
                       <button type="button" role="switch" aria-checked={form.active} onClick={() => setForm({ ...form, active: !form.active })}
@@ -1089,7 +1099,7 @@ function CardsInner() {
 
       {/* ----- Hộp nhập hàng loạt ----- */}
       {importFiles !== null && (
-        <ImportDrawer cats={cats} defaultCat={filter || cats[0]?.key || ""} initialFiles={importFiles} upload={upload} create={(b) => call("POST", b, "Không tạo được card.")} onClose={() => setImportFiles(null)} onDone={reload} />
+        <ImportDrawer cats={cardCats} defaultCat={defaultCat(filter)} initialFiles={importFiles} upload={upload} create={(b) => call("POST", b, "Không tạo được card.")} onClose={() => setImportFiles(null)} onDone={reload} />
       )}
     </div>
   );
